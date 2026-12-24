@@ -2,6 +2,70 @@
 // Japanese is the source language. Bind only the initial static controls.
 // Prompts, imported metadata, filenames and user-defined names are never traversed.
 const labels={
+"既存の版を更新します。ほかのエンジンや画像は残ります。":"Updating an existing copy. Other engines and images will be retained.",
+"移動先のアプリを閉じてからやり直してください。":"Close the destination app and try again.",
+"パッケージの内容が変わりました。再確認してください。":"Package files changed. Review again.",
+"作例を選ぶ":"Choose an example",
+"この作例を使う":"Use example",
+"プロンプトだけ使う":"Use prompt only",
+"プロンプトを反映しました。":"Prompt applied.",
+"オフライン版を作成":"Create offline copy",
+"環境チェック・修復":"Check & repair",
+"完全ポータブルモード":"Fully portable mode",
+"再起動後に切り替わります。既存の設定や画像は移動しません。":"Takes effect on restart. Existing settings and images stay in place.",
+"保存先の切り替えは次回起動時に反映されます。":"Storage changes take effect on restart.",
+"USB内の Images":"Portable Images",
+"このPCのピクチャ":"PC Pictures",
+"作成先を選択":"Choose destination",
+"参照":"Browse",
+"設定・履歴・タグ索引・生成画像を移動先のフォルダーに保存します。":"Keep settings, history, tag index and images with the app.",
+"追加したLoRAも含める":"Include extra LoRAs",
+"現在の生成設定とプロンプトを引き継ぐ":"Include current generation settings and prompt",
+"履歴と生成画像はコピーしません。既存のデータは残ります。":"History and images are excluded. Existing data is kept.",
+"条件を変更":"Change options",
+"内容を確認":"Review",
+"検査を開始":"Run check",
+"作成開始":"Create or update",
+"修復する":"Repair",
+"不足分を取得中":"Downloading missing files",
+"ファイルを確認中":"Checking files",
+"作成内容の確認":"Review offline copy",
+"エンジンを展開中":"Extracting engine",
+"コピー中":"Copying files",
+"整合性を確認中":"Verifying files",
+"ファイルを更新中":"Applying changes",
+"完了":"Complete",
+"中断しました":"Paused",
+"処理できませんでした":"Operation failed",
+"このアプリ内のモデルとエンジンを検査します。":"Check models and engines in this app folder.",
+"GPUなしで使用できます。":"Runs without a GPU.",
+"移動先でNVIDIAの対応ドライバーが必要です。":"The destination PC needs a compatible NVIDIA driver.",
+"おすすめ。移動先のPCに合わせて切り替えられます。":"Recommended. Choose either device on the destination PC.",
+"修復内容の確認":"Review repair",
+"問題はありません":"All files verified",
+"構成の容量":"Package size",
+"変更ファイル":"Changed files",
+"追加ダウンロード":"Download",
+"必要な空き":"Space needed",
+"空き容量":"Free",
+"起動ファイル":"Launch",
+"確認中…":"Checking…",
+"NVIDIA GPU 未検出":"No NVIDIA GPU detected",
+"CUDA 対応":"CUDA supported",
+"CPUを推奨":"CPU recommended",
+"GPUを使用できません。CPUを追加するには「再開」を押してください。":"GPU unavailable. Select Resume to add CPU support.",
+"保存先の空き容量が不足しています。":"Not enough space at the destination.",
+"処理中です。":"Another task is in progress.",
+"作成内容を確認してください。":"Review the copy settings first.",
+"先に初回の利用条件を確認してください。":"Review and accept the first-run terms first.",
+"実行中のフォルダーの外を選んでください。":"Choose a location outside the running app folder.",
+"空の保存先か既存のAnima Liteを選んでください。":"Choose an empty destination or an existing Anima Lite installation.",
+"保存先と構成を確認してください。":"Check the destination and device selection.",
+"保存先を確認してください。":"Check the destination.",
+"リンクを含む保存先は使用できません。":"The destination must not include links.",
+"エンジンに未登録のDLLがあります。別の保存先を選んでください。":"Unrecognized engine DLL. Choose a different destination.",
+"エンジンの検証に失敗しました。":"Engine verification failed.",
+"保存先を再確認してください。":"Check the destination again.",
   "Anima Lite を手前に戻して、もう一度お試しください。": "Bring Anima Lite to the front and try again.",
   "このPCで描画するデバイス": "Rendering device on this PC",
   "描画デバイス": "Rendering device",
@@ -346,7 +410,10 @@ function tr(text){
 function localMessage(s){
   if(!isEnglish()||!s)return s;
   if(Object.hasOwn(labels,s))return labels[s];
-  return s.replace(/^モデルを確認中　/,'Checking model · ')
+  return s.replace(/^ファイルの検証に失敗しました。 /,'Verification failed: ')
+    .replace(/^コピー元の内容が一致しません。 /,'Source mismatch: ')
+    .replace(/^同名で内容の違うLoRAがあります。 /,'Different LoRA with the same name: ')
+    .replace(/^モデルを確認中　/,'Checking model · ')
     .replace(/^処理を完了できませんでした。/,'Could not complete the operation. ')
     .replace(/^取得中　/,'Downloading · ')
     .replace(/^空きVRAMは(\d+) MiBです。([\d.]+) GiB以上が必要です。$/,'Free VRAM $1 MiB. At least $2 GiB required.')
@@ -374,7 +441,7 @@ for(const el of document.body.querySelectorAll('*')){
 function setLanguage(lang){
   uiLanguage=lang==='en'?'en':'ja';
   document.documentElement.lang=uiLanguage;
-  document.title='Anima Lite · '+tr('非公式UI');
+  document.title='Anima Lite Portable · '+tr('非公式UI');
   for(const apply of uiBindings)apply();
   for(const b of document.querySelectorAll('[data-language]')){
     b.textContent=isEnglish()?'日本語':'English';

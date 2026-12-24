@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Anima Lite · 非公式UI</title>
+<title>Anima Lite Portable · 非公式UI</title>
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="lite.css">
 <script defer src="language.js"></script>
 <script defer src="lite.js"></script>
 <script defer src="prompt.js"></script>
 <script defer src="tools.js"></script>
+<script defer src="portable.js"></script>
 </head>
 <body>
 <header class="top">
-  <h1><img alt="" src="mark.svg">Anima Lite<small class="independent">非公式UI</small></h1>
+  <h1><img alt="" src="mark.svg">Anima Lite<span class="portableName"> Portable</span><small class="independent">非公式UI</small></h1>
   <span class="model"><i data-icon="cube"></i><span id="model"></span></span>
   <div class="topTools">
     <button id="language" type="button" class="langButton" data-language>English</button>
@@ -182,6 +183,38 @@
   <label class="check agreement"><input id="acceptTerms" type="checkbox">モデルと同梱LoRAの利用条件を確認し、同意します</label>
   <div class="buttons"><button type="button" data-close>あとで</button><button type="button" class="primary" disabled id="prepareNow">準備を開始</button></div>
 </dialog>
+<dialog id="offlineBox" class="popup" aria-labelledby="offlineTitle">
+  <div class="row"><h2 id="offlineTitle"></h2><button type="button" class="icon" data-close aria-label="閉じる"><i data-icon="close"></i></button></div>
+  <div id="hardware" hidden></div>
+  <section id="offlineChoices">
+    <div class="modeRow">
+      <label><input name="pack" type="radio" value="cpu"><b>CPU</b><small>2.09 GB</small></label>
+      <label><input name="pack" type="radio" value="gpu"><b>NVIDIA GPU</b><small>3.43 GB</small></label>
+      <label><input name="pack" type="radio" value="both" checked><b>CPU + GPU</b><small>3.49 GB</small></label>
+    </div>
+    <small id="modeHint"></small>
+    <div id="packOptions">
+      <div class="row"><output id="targetPath">作成先を選択</output><button class="outlined" id="chooseTarget"><i data-icon="folder"></i>参照</button></div>
+      <label class="check"><input type="checkbox" id="keepPortable" checked>完全ポータブルモード</label>
+      <small>設定・履歴・タグ索引・生成画像を移動先のフォルダーに保存します。</small>
+      <label class="check"><input type="checkbox" id="includeExtra" checked>追加したLoRAも含める</label>
+      <label class="check"><input type="checkbox" id="includeDraft">現在の生成設定とプロンプトを引き継ぐ</label>
+      <small>履歴と生成画像はコピーしません。既存のデータは残ります。</small>
+    </div>
+  </section>
+  <section id="packProgress" hidden>
+    <strong id="packLabel" role="status"></strong>
+    <progress id="packBar" max="1"></progress>
+    <div id="packDetail"></div><small id="packFile"></small>
+  </section>
+  <div class="buttons"><button id="changePack" hidden>条件を変更</button><button id="packAction" class="primary">内容を確認</button></div>
+</dialog>
+<dialog id="sampleBox" class="popup" aria-labelledby="sampleTitle">
+  <div class="row"><h2 id="sampleTitle">作例を選ぶ</h2><button class="icon" data-close aria-label="閉じる"><i data-icon="close"></i></button></div>
+  <div id="sampleGrid"></div>
+  <div id="sampleView"><img alt="" id="samplePreview"><div><b id="sampleName"></b><small id="sampleMeta"></small><p id="sampleText"></p></div></div>
+  <div class="buttons"><button id="onlyPrompt" class="outlined">プロンプトだけ使う</button><button id="useSample" class="primary">この作例を使う</button></div>
+</dialog>
 <dialog class="popup" id="preferences" aria-labelledby="settingsTitle">
   <div class="row"><h2 id="settingsTitle"><i data-icon="gear"></i>設定</h2><button class="icon" data-close aria-label="閉じる"><i data-icon="close"></i></button></div>
   <section>
@@ -191,6 +224,11 @@
       <div class="licenseLinks"><a href="license/anima" target="_blank" rel="noopener">Anima の利用条件</a><a href="license/cosmos" target="_blank" rel="noopener">NVIDIA Cosmos</a><a href="license/notice" target="_blank" rel="noopener">ライセンス一覧</a></div>
       <div class="row"><button id="selectSource" class="outlined">参照先を追加</button><button id="resetSource" class="subtle">参照先をリセット</button><button id="recheck" class="subtle">再確認</button></div>
     </details>
+  </section>
+  <section>
+    <div class="row travelBtns"><button class="outlined" id="newPortable"><i data-icon="folder"></i>オフライン版を作成</button><button id="doctor" class="subtle">環境チェック・修復</button></div>
+    <label class="check"><input id="storage" role="switch" type="checkbox">完全ポータブルモード</label>
+    <small id="storageNote">再起動後に切り替わります。既存の設定や画像は移動しません。</small>
   </section>
   <section>
     <div class="row"><h3>タグ補完</h3><label class="check"><input id="suggest" type="checkbox" role="switch">入力中に表示</label></div>
@@ -209,6 +247,7 @@
   <section>
     <h3>画像の保存</h3>
     <div class="row"><output id="destination"></output><button id="pick" class="outlined">変更</button><button id="resetFolder" class="icon" title="保存先を初期値に戻す" aria-label="保存先を初期値に戻す"><i data-icon="reset"></i></button></div>
+    <div class="row" id="pictureTargets" hidden><button type="button" id="useUSB" class="outlined">USB内の Images</button><button type="button" id="usePC" class="outlined">このPCのピクチャ</button></div>
     <div class="checkGrid">
       <label class="check"><input id="daily" type="checkbox">日付別フォルダー</label>
       <label class="check"><input id="embed" type="checkbox">生成情報を埋め込む</label>

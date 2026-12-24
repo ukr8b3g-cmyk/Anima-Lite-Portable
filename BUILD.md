@@ -6,12 +6,12 @@ From the project root, run the following commands in PowerShell.
 
 ```powershell
 python -B tools\build.py
-& '.\dist\Anima Lite\runtime\python.exe' -I -B -X utf8 tools\check_package.py
+& '.\dist\Anima Lite Portable\runtime\python.exe' -I -B -X utf8 tools\check_package.py
 ```
 
 The build downloads the pinned Python embedded distribution and Pillow wheel from python.org and PyPI. It verifies SHA-256 before use. To reuse cached files, set `ANIMA_BUILD_CACHE` to the cache directory. The default is `.build-cache`.
 
-The package is written to `dist\Anima-Lite-Windows-x64.zip`, alongside a SHA-256 file and the unpacked application. Use a clean checkout for a release. The verifier checks the ZIP, installed file contents, licenses, bundled assets and documentation. Building does not install the inference engine or models.
+The package is written to `dist\Anima-Lite-Portable-Windows-x64.zip`, alongside a SHA-256 file and the unpacked application. Use a clean checkout for a release. The verifier checks the ZIP, installed file contents, licenses, bundled assets and documentation. Building does not install the inference engine or models.
 
 ## 日本語
 

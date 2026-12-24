@@ -8,8 +8,8 @@ from PIL import Image
 
 root=Path(__file__).resolve().parents[1]
 dist=root/'dist'
-folder=dist/'Anima Lite'
-archive=dist/'Anima-Lite-Windows-x64.zip'
+folder=dist/'Anima Lite Portable'
+archive=dist/'Anima-Lite-Portable-Windows-x64.zip'
 def digest(path):
     with path.open('rb') as f:
         return hashlib.file_digest(f,'sha256').hexdigest()
@@ -22,7 +22,7 @@ with zipfile.ZipFile(archive) as z:
     assert on_disk==set(z.namelist())
     for item in entries:
         p=PurePosixPath(item.filename)
-        assert p.parts[0]=='Anima Lite' and '..' not in p.parts
+        assert p.parts[0]=='Anima Lite Portable' and '..' not in p.parts
         assert p.suffix.lower() not in {'.part','.gguf','.sqlite3','.log','.pyc','.lnk','.ps1'}
         assert p.name not in ('sd-server.exe','sd-cli.exe','ggml-cuda.dll','stable-diffusion.dll')
         assert not set(p.parts) & {'tests','checks','__pycache__','.git','.build-cache','downloads'}
@@ -70,8 +70,15 @@ for base in (root,folder):
             if row['url'].startswith('https://huggingface.co/'):
                 assert row['url'].replace('/resolve/','/blob/') in guide
         links=re.findall(r'!\[[^]]*\]\(([^)]+)\)',(base/lang).read_text('utf8'))
-        assert (len(links),len(set(links)))==((14,10) if lang=='README.md' else (7,7))
+        screens = ('anima-lite', 'setup', 'tag-completion', 'offline', 'examples')
+        for suffix in (('', '-en') if lang == 'README.md' else ('',)):
+            for screen in screens:
+                expected = f'readme/{screen}{suffix}.png'
+                assert expected in links, expected
+        assert 'Anima-Lite-Portable/releases/latest/download/Anima-Lite-Portable-Windows-x64.zip' in guide
+        assert 'Anima-Lite/releases' not in guide
         for link in links:
+            assert digest(base/link) == digest(folder/link), link
             with Image.open(base/link) as im:im.verify()
 all_samples=json.loads((folder/'app/samples.json').read_text('utf8'))
 assert len(all_samples)==10

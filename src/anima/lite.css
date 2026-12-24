@@ -375,3 +375,54 @@ dialog.popup .primary:hover{color:#171423;background:var(--focus)}
  .top h1 img{width:24px;height:24px}
  .device select{font-size:11px;padding-right:17px}
 }
+
+/* Portable setup and example picker */
+.portableName{color:var(--accent);margin-left:-5px}
+@media(max-width:1060px){.top .model{display:none}}
+@media(max-width:500px){.portableName{display:none}}
+.travelBtns{flex-wrap:wrap;justify-content:space-between}
+#newPortable{color:var(--focus)}
+#offlineBox{width:min(528px,95vw)}
+#offlineBox .modeRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.modeRow label{display:grid;justify-items:center;align-content:center;border:1px solid var(--border);border-radius:10px;gap:5px;padding:10px 3px;cursor:pointer;font-size:13px;text-align:center}
+.modeRow label:has(:checked){border-color:var(--accent);background:var(--accent-bg);color:var(--focus)}
+.modeRow input{margin:0}
+#packOptions{display:grid;gap:12px}
+#targetPath{flex:1;overflow-wrap:anywhere;font-size:13px}
+#packFile,#packDetail,#hardware{overflow-wrap:anywhere;white-space:pre-line;font-size:13px;line-height:1.75}
+#hardware{margin-top:12px;color:var(--muted)}
+#packLabel{color:var(--focus)}
+#packBar{width:100%;accent-color:var(--accent)}
+#sampleBox{width:min(705px,94vw)}
+#sampleGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:16px 0}
+#sampleGrid button{aspect-ratio:1;width:100%;min-width:0;padding:3px;border:2px solid transparent;border-radius:12px;overflow:hidden}
+#sampleGrid button[aria-pressed=true]{border-color:var(--accent)}
+#sampleGrid img{width:100%;height:100%;object-fit:cover;border-radius:7px}
+#sampleView{display:grid;grid-template-columns:34% 1fr;gap:17px;margin-bottom:16px}
+#sampleView small{display:block;margin:5px 0}
+#sampleView img{border-radius:10px;width:100%}
+#sampleView p{font-size:13px;line-height:1.6;max-height:150px;overflow:auto;overflow-wrap:anywhere;color:var(--muted)}
+#packOptions[hidden],#offlineBox [hidden],#pictureTargets[hidden]{display:none}
+@media(max-width:500px){#sampleView{grid-template-columns:1fr}#samplePreview{max-width:60%;margin:auto}#sampleGrid{gap:2px}#sampleGrid button{padding:1px}#offlineBox .modeRow{gap:4px}#offlineBox{padding:14px}.modeRow label{font-size:12px}}
+
+dialog.popup section{grid-template-columns:minmax(0,1fr)}
+dialog.popup .row{min-width:0}
+@media(max-width:520px){
+ #preferences .row{flex-wrap:wrap}
+ #preferences .row:has(#destination){flex-wrap:nowrap}
+ #preferences .row .tools{margin-left:0}
+ #preferences .check,#offlineBox .check{white-space:normal;line-height:1.6}
+ #offlineBox .modeRow b{overflow-wrap:anywhere}
+}
+
+#packOptions{grid-template-columns:minmax(0,1fr)}
+#offlineBox .check{white-space:normal;min-width:0;overflow-wrap:anywhere}
+#offlineBox .check input{flex-shrink:0}
+#offlineBox h2{white-space:normal;line-height:1.4}
+#offlineBox .row:first-child button{flex-shrink:0}
+#sampleView>div{min-width:0}
+
+dialog.popup .outlined{width:auto;padding:6px 11px;min-height:35px;height:auto;white-space:normal}
+dialog.popup .outlined span{display:inline}
+dialog.popup .row button{flex-shrink:0}
+@media(max-width:520px){#pictureTargets button,.travelBtns button{max-width:100%}}

@@ -303,6 +303,7 @@ function showInfo() {
   const used=slots.filter(id=>a['name'+id]);
   if(a.name!==undefined) addInfo('layers',used.length?'LoRA '+used.map(id=>a['strength'+id]).join(' + '):tr('LoRA なし'),
     used.map(id=>a['name'+id]+(a['loraApplied'+id]?tr(' ・ ')+a['loraApplied'+id]+'/'+a['loraTotal'+id]+tr(' 項目を適用'):'')).join('\n'));
+  if(a.sample)addInfo('picture',imageTitle(a),a.prompt);
   if(a.seconds) addInfo('clock',a.seconds.toFixed(1)+tr(' 秒')+(a.execution==='再利用'?tr(' · 再利用'):''),localMessage(a.execution));
 }
 function fit() {
@@ -331,7 +332,7 @@ function setPreview(index) {
   $('zoom').disabled=!active;
   $('apply').disabled=busy||!active?.width;
   $('compare').disabled=!active||library.history.length+library.samples.length<2;
-  $('apply').querySelector('span').textContent=active?.legacy?tr('数値設定を使う'):tr('この設定を使う');
+  $('apply').querySelector('span').textContent=active?.legacy?tr('数値設定を使う'):active?.sample?tr('この作例を使う'):tr('この設定を使う');
   if(active){
     $('picture').alt=imageTitle(active);
     $('picture').src='image/'+active.id;
@@ -359,11 +360,12 @@ function switchLibrary(target) {
     pic.alt='';pic.loading='lazy';pic.src='thumb/'+item.id;
     button.append(pic);
     button.onclick=()=>setPreview(i);
+    if(item.sample)button.ondblclick=()=>{setPreview(i);$('apply').click();};
     return button;
   }));
   setPreview(Math.min(current[group],list.length-1));
 }
-$('samples').onclick=()=>switchLibrary('samples');
+$('samples').onclick=()=>openSamples(current.samples);
 $('history').onclick=()=>switchLibrary('history');
 $('reload').onclick=async()=>{
   try{
@@ -568,7 +570,8 @@ async function init(){
   $('editor').disabled=false;
   cudaAvailable=config.cuda;
   $('device').querySelector('[value=gpu]').disabled=!cudaAvailable;
-  $('device').value=cudaAvailable?'gpu':'cpu';
+  $('device').value=cudaAvailable && config.mode!=='cpu'?'gpu':'cpu';
+  setupPortable(config);
   listLoRAs(config.names);
   if(config.names.length){
     if(config.names.includes('lora_luc_anima.safetensors'))$('lora').value='lora_luc_anima.safetensors';
@@ -581,8 +584,12 @@ async function init(){
   switchLibrary(sample?'samples':'history');
   if(config.draft?.prompt!==undefined)restore(config.draft);
   update();
+  if(config.mode==='cpu')$('device').value='cpu';
+  if(config.mode==='gpu'&&cudaAvailable)$('device').value='gpu';
   initialized=true;
-  runSetup();
+  if(config.mode==='gpu'&&!cudaAvailable) {
+    paintSetup({phase:'failed',message:tr('GPUを使用できません。CPUを追加するには「再開」を押してください。')});
+  }else runSetup();
   startTools();
   const pulse=setInterval(()=>api('ping').catch(()=>clearInterval(pulse)),20000);
   window.addEventListener('pagehide',()=>{

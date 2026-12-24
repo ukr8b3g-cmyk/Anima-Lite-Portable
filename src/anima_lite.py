@@ -22,6 +22,7 @@ import webbrowser
 from PIL import Image
 from job_control import Cancelled
 import assets
+import portable
 import art_engine as engine
 import renderer as preview
 import lite_store
@@ -33,7 +34,7 @@ ASSETS = ROOT / 'anima'
 DATA = assets.DATA
 TYPES = {'index.html':'text/html; charset=utf-8', 'lite.css':'text/css; charset=utf-8',
          'lite.js':'text/javascript; charset=utf-8','mark.svg':'image/svg+xml'}
-TYPES.update({k:'text/javascript; charset=utf-8' for k in ('language.js','prompt.js','tools.js')})
+TYPES.update({k:'text/javascript; charset=utf-8' for k in ('language.js','prompt.js','tools.js','portable.js')})
 EXTENSIONS = {'.'+key:key for key in preview.FORMATS} | {'.jpeg':'jpg'}
 OLD_NAME = re.compile(r'\d{8}-\d{6}-\d{6}_(.+)_(\d+)x(\d+)_s(\d+)_steps(\d+)_cfg([\d.]+)\.webp')
 
@@ -123,7 +124,11 @@ class AnimaLite(ThreadingHTTPServer):
         self.prefix = '/' + secrets.token_urlsafe(24) + '/'
         self.files = {}
         self.job = None
+        self.export=portable.Export()
         self.cuda = assets.has_cuda()
+        self.mode=assets.PACKAGE.get('mode','')
+        if self.mode in ('gpu','cpu') and all((assets.HOME/'engines'/assets.VERSION/k/'sd-cli.exe').is_file() for k in ('gpu','cpu')):
+            self.mode='both'
         self.lock = threading.Lock()
         self.last = time.monotonic()
         self.closing = False
@@ -136,6 +141,13 @@ class AnimaLite(ThreadingHTTPServer):
         self.prefs=dict(dictionaries=lite_tags.DEFAULT.copy(),suggest=True,rows=6,autoFormat=False,
                         folder='',daily=False,embed=True,remember=True,idle=60)
         self.prefs.update(self.state.get('prefs',{}))
+        if assets.PORTABLE:
+            location=self.prefs['folder']
+            if location=='@pictures':self.prefs['folder']=str(preview.PICTURES)
+            elif location.startswith('@/'):
+                rel=Path(location[2:])
+                self.prefs['folder']=str(assets.HOME/rel) if not rel.anchor and '..' not in rel.parts else ''
+            elif location and not Path(location).is_dir():self.prefs['folder']=''
         self.tags=lite_tags.Dictionary(ROOT / 'tags',DATA/'tags')
         self.tags.recent=self.state.get('recent',{})
 
@@ -158,9 +170,17 @@ class AnimaLite(ThreadingHTTPServer):
             if raw.get('idle') in (0,30,60,120):p['idle']=raw['idle']
             if isinstance(raw.get('dictionaries'),dict):
                 p['dictionaries']={k:raw['dictionaries'].get(k) is True for k in lite_tags.FILES}
-            if raw.get('resetFolder') is True:p['folder']=''
+            if raw.get('pictures') is True:
+                preview.PICTURES.mkdir(parents=True,exist_ok=True)
+                p['folder']=str(preview.PICTURES)
+            elif raw.get('resetFolder') is True:p['folder']=''
             elif raw.get('folder') and raw['folder']==getattr(self,'picked',None):p['folder']=self.picked
-            self.persist('prefs',p)
+            stored=p.copy()
+            if assets.PORTABLE and p['folder']:
+                path=Path(p['folder'])
+                if path==preview.PICTURES:stored['folder']='@pictures'
+                elif path.is_relative_to(assets.HOME):stored['folder']='@/'+path.relative_to(assets.HOME).as_posix()
+            self.persist('prefs',stored)
             self.prefs=p
             if not p['remember']:self.persist('draft',{})
             return p
@@ -290,6 +310,7 @@ class AnimaLite(ThreadingHTTPServer):
         control=Job(count,params,idle,folder)
         embed=self.prefs['embed']
         with self.lock:
+            if self.export.running():raise ValueError('処理中です。')
             if self.job:raise ValueError('画像を生成中です。完了後にもう一度お試しください。')
             self.job=control
         result={'items':control.completed}
@@ -326,10 +347,34 @@ class AnimaLite(ThreadingHTTPServer):
             self.closing = False
         if action == 'init':
             return dict(samples=self.samples(),history=self.history(),names=engine.lora_list()['names'],
-                        cuda=self.cuda,
+                        cuda=self.cuda,portable=assets.PORTABLE,mode=self.mode,pictures=str(preview.PICTURES),
                         model=engine.MODEL,example=preview.EXAMPLE,seed=preview.SEED,
                         avif=preview.has_avif(), prefs=self.prefs,defaultFolder=str(preview.OUTPUT),
-                        favorites=self.state.get('favorites',{}),draft=self.state.get('draft',{}) if self.prefs['remember'] else {})
+                        favorites=self.state.get('favorites',{}),draft=self.state.get('draft',assets.PACKAGE.get('draft',{})) if self.prefs['remember'] else {})
+        if action=='portable-info':return portable.system_info()
+        if action=='portable-pick':
+            folder=assets.choose_folder(Path.home(), self.prefs.get('language'))
+            return self.export.pick(folder)
+        if action=='portable-status':return self.export.status()
+        if action=='portable-stop':
+            self.export.cancel.set()
+            return self.export.status()
+        if action in ('portable-scan','portable-start','portable-storage'):
+            with self.lock:
+                if self.job or assets.setup.running() or self.export.running():
+                    raise ValueError('処理中です。')
+                if action=='portable-storage':
+                    return portable.set_storage(raw.get('portable'))
+                if action=='portable-start':
+                    if self.export.repair:engine.release()
+                    return self.export.begin(raw.get('approved'))
+                opts=dict(mode=raw.get('mode'),portable=raw.get('portable') is True,extra=raw.get('extra') is True)
+                if isinstance(raw.get('draft'),dict):
+                    draft=raw['draft']
+                    settings(draft)
+                    opts['draft']={k:draft[k] for k in ('prompt','width','height','steps','cfg','strength','strength2',
+                        'seed','format','quality','random','lora','lora2','hold','count') if k in draft}
+                return self.export.start(opts,raw.get('repair') is True)
         if action=='setup-status':return assets.setup.status()
         if action=='setup-pause':
             assets.setup.cancel.set()
@@ -342,6 +387,7 @@ class AnimaLite(ThreadingHTTPServer):
                 folder=assets.choose_folder(Path.home(), self.prefs.get('language'))
                 if not folder:return assets.setup.status()
             with self.lock:
+                if self.export.running():raise ValueError('処理中です。')
                 if self.job:
                     raise ValueError('画像の生成中です。')
                 if action=='setup-accept':
@@ -422,6 +468,8 @@ class AnimaLite(ThreadingHTTPServer):
                         break
         finally:
             assets.setup.cancel.set()
+            self.export.cancel.set()
+            if self.export.thread:self.export.thread.join()
             with self.lock:
                 job = self.job
                 if job:
@@ -533,4 +581,4 @@ if __name__ == '__main__':
     try:
         launch()
     except Exception as error:
-        ctypes.windll.user32.MessageBoxW(None,str(error),'Anima Lite',16)
+        ctypes.windll.user32.MessageBoxW(None,str(error),'Anima Lite Portable',16)

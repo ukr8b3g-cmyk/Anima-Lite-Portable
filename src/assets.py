@@ -17,7 +17,17 @@ import zipfile
 
 HOME = Path(__file__).resolve().parent.parent
 LOCAL = Path(os.environ.get('LOCALAPPDATA', Path.home()/'AppData/Local'))
-DATA = LOCAL/'AnimaLiteStandalone'
+MARKER = HOME/'portable.json'
+PACKAGE = json.loads(MARKER.read_text('utf8')) if MARKER.is_file() else {}
+PORTABLE = PACKAGE.get('portable') is True
+DATA = HOME/'Data' if PORTABLE else LOCAL/'AnimaLiteStandalone'
+if PORTABLE:
+    try:
+        DATA.mkdir(parents=True,exist_ok=True)
+        (DATA/'temp').mkdir(exist_ok=True)
+    except OSError as exc:
+        raise OSError('Portable mode requires write access to Data. Data フォルダーに書き込める場所で起動してください。') from exc
+    tempfile.tempdir=str(DATA/'temp')
 MANIFEST = json.loads(Path(__file__).with_name('components.json').read_text('utf8'))
 BLOCK = 1024 * 1024
 VERSION = 'f5917dd'
@@ -39,7 +49,7 @@ def child_env(gpu):
         env.update(CUDA_MODULE_LOADING='LAZY', CUDA_CACHE_MAXSIZE='1073741824')
         # Retain compiled kernels across sd-server restarts even when the
         # Windows driver cache is unavailable. Never override a user's path.
-        if not env.get('CUDA_CACHE_PATH'):
+        if PORTABLE or not env.get('CUDA_CACHE_PATH'):
             cache = DATA/'cuda-cache'
             try:
                 cache.mkdir(parents=True, exist_ok=True)
@@ -51,7 +61,7 @@ def child_env(gpu):
 
 
 def choose_folder(folder, language=None):
-    proc = subprocess.run([HOME/'Anima Lite.exe','--folder',str(folder),language if language in ('ja','en') else 'auto'],
+    proc = subprocess.run([HOME/'Anima Lite Portable.exe','--folder',str(folder),language if language in ('ja','en') else 'auto'],
                           capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW)
     if proc.returncode == 2:
         raise ValueError('Anima Lite を手前に戻して、もう一度お試しください。')
@@ -73,6 +83,7 @@ def source_roots():
     """Only explicit folders and known installation layouts. Never scan a disk."""
     strata = LOCAL/'StrataChatRemote'
     yield HOME
+    if PORTABLE:return
     yield strata
     try:
         stored = json.loads((strata/'components.json').read_text('utf8')).get('folder')
@@ -388,7 +399,7 @@ class Setup:
             self.update(phase='failed',message='準備中にエラーが発生しました（'+type(exc).__name__+'）。')
 
     def prepare(self, device):
-        roots=list(dict.fromkeys([*self.sources, self.data, *(source_roots() if self.roots is None else self.roots)]))
+        roots=list(dict.fromkeys([*([HOME] if PACKAGE else []), *self.sources, self.data, *(source_roots() if self.roots is None else self.roots)]))
         self.data.mkdir(parents=True,exist_ok=True)
         models=[]
         needed=[]

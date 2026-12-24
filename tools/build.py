@@ -12,8 +12,8 @@ import zipfile
 BASE = Path(__file__).resolve().parents[1]
 RES = BASE/'resources'
 PACKS = Path(os.environ.get('ANIMA_BUILD_CACHE',BASE/'.build-cache'))
-OUT = BASE/'dist'/'Anima Lite'
-ZIP = OUT.parent/'Anima-Lite-Windows-x64.zip'
+OUT = BASE/'dist'/'Anima Lite Portable'
+ZIP = OUT.parent/'Anima-Lite-Portable-Windows-x64.zip'
 DEPS = {'embed':'4acbed6dd1c744b0376e3b1cf57ce906f9dc9e95e68824584c8099a63025a3c3',
         'pillow':'ff3fe9eb621fbb9db4c4be33ab946f6bac5f98ab50ca8d3260503653656c961b'}
 DOWNLOAD = {
@@ -24,7 +24,7 @@ PINNED = {
     'tags/tag_files/danbooru_20260731_lite.csv':'896d47ce56d0b81278bb0d96933d8fe27785636f51b8d84a7610eb3ec91b7ab9',
     'tags/translation_files/danbooru_translations_jp_lite_anima29.csv':'a02286460f2aa259e90dd30aa27c8b44b33507398265a21f53a4de5c4ccc3ff5'}
 FILES = ('anima_lite.py anima_worker.py art_engine.py assets.py components.json job_control.py lite_jobs.py '
-         'lite_store.py lite_tags.py renderer.py anima/index.html anima/lite.css anima/lite.js anima/mark.svg '
+         'portable.py anima/portable.js lite_store.py lite_tags.py renderer.py anima/index.html anima/lite.css anima/lite.js anima/mark.svg '
          'anima/language.js anima/prompt.js anima/tools.js').split()
 LICENSES = ('Apache-2.0.txt CircleStone.md dictionary-readme.txt Luc-LoRA.md NVIDIA-Open-Model.txt '
             'stable-diffusion.cpp.txt Strata-Chat-Remote.txt TAEHV.txt').split()
@@ -114,14 +114,18 @@ def build(stage=False):
         copy(BASE/'licenses'/name,'licenses/'+name)
     for name in ('magic-library.webp','flowers.webp','snow.webp','balloons.webp','anima-lite.png',
                  'tag-completion.png','setup.png','anima-lite-en.png','setup-en.png',
-                 'tag-completion-en.png','magic-library-cpu.webp','cpu-release.webp'):
+                 'tag-completion-en.png','magic-library-cpu.webp','cpu-release.webp',
+                 'offline.png','offline-en.png','examples.png','examples-en.png'):
         if not stage or (BASE/'readme'/name).is_file():
             copy(BASE/'readme'/name,'readme/'+name)
     compiler=Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
     subprocess.run([compiler,'/nologo','/optimize+','/target:winexe','/platform:x64',
                     '/reference:System.Windows.Forms.dll','/codepage:65001',
-                    '/win32icon:'+str(RES/'AnimaLite.ico'),'/out:'+str(path('Anima Lite.exe')),
+                    '/win32icon:'+str(RES/'AnimaLite.ico'),'/out:'+str(path('Anima Lite Portable.exe')),
                     BASE/'tools/Launcher.cs'],check=True)
+    manifest={p.relative_to(OUT).as_posix():dict(size=p.stat().st_size,sha=hashlib.sha256(p.read_bytes()).hexdigest())
+              for p in sorted(files)}
+    path('portable-files.json').write_text(json.dumps(manifest,sort_keys=True),encoding='utf8')
     if stage:
         return
     with zipfile.ZipFile(ZIP.with_suffix('.tmp'),'w',compression=zipfile.ZIP_DEFLATED) as z:

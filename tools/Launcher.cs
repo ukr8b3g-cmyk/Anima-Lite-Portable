@@ -6,9 +6,9 @@ using System.Windows.Forms;
 using System.Reflection;
 using System.Runtime.InteropServices;
 
-[assembly: AssemblyTitle("Anima Lite")]
-[assembly: AssemblyProduct("Anima Lite")]
-[assembly: AssemblyVersion("0.1.1.0")]
+[assembly: AssemblyTitle("Anima Lite Portable")]
+[assembly: AssemblyProduct("Anima Lite Portable")]
+[assembly: AssemblyVersion("0.2.0.0")]
 internal static class Launcher
 {
     [DllImport("user32.dll")]
@@ -47,8 +47,8 @@ internal static class Launcher
         var title = new StringBuilder(256);
         GetWindowText(owner, title, title.Capacity);
         string caption = title.ToString();
-        if (owner == IntPtr.Zero || !(caption.StartsWith("Anima Lite · 非公式UI", StringComparison.Ordinal)
-            || caption.StartsWith("Anima Lite · Unofficial UI", StringComparison.Ordinal)))
+        if (owner == IntPtr.Zero || !(caption.StartsWith("Anima Lite Portable · 非公式UI", StringComparison.Ordinal)
+            || caption.StartsWith("Anima Lite Portable · Unofficial UI", StringComparison.Ordinal)))
             return 2; // The user switched apps while the helper was starting.
 
         if (language == "auto")
@@ -103,7 +103,7 @@ internal static class Launcher
                 var message = app.StandardError.ReadToEnd();
                 app.WaitForExit();
                 if (app.ExitCode != 0)
-                    throw new Exception("Extract the entire ZIP before starting Anima Lite.\nZIPをすべて展開してから起動してください。\n" +
+                    throw new Exception("Extract the entire ZIP before starting Anima Lite Portable.\nZIPをすべて展開してから起動してください。\n" +
                         message.Substring(Math.Max(0, message.Length - 450)));
             }
             return 0;
@@ -111,7 +111,7 @@ internal static class Launcher
         catch (Exception error)
         {
             if (args.Length > 0 && args[0] == "--folder") return 1;
-            MessageBox.Show(error.Message, "Anima Lite",MessageBoxButtons.OK,MessageBoxIcon.Error);
+            MessageBox.Show(error.Message, "Anima Lite Portable",MessageBoxButtons.OK,MessageBoxIcon.Error);
             return 1;
         }
     }
