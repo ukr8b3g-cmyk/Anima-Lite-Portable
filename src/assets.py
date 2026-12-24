@@ -53,6 +53,8 @@ def child_env(gpu):
 def choose_folder(folder, language=None):
     proc = subprocess.run([HOME/'Anima Lite.exe','--folder',str(folder),language if language in ('ja','en') else 'auto'],
                           capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW)
+    if proc.returncode == 2:
+        raise ValueError('Anima Lite を手前に戻して、もう一度お試しください。')
     if proc.returncode:
         raise ValueError('フォルダーを選択できません。')
     return proc.stdout.decode('utf-8').strip()

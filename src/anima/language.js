@@ -2,6 +2,7 @@
 // Japanese is the source language. Bind only the initial static controls.
 // Prompts, imported metadata, filenames and user-defined names are never traversed.
 const labels={
+  "Anima Lite を手前に戻して、もう一度お試しください。": "Bring Anima Lite to the front and try again.",
   "このPCで描画するデバイス": "Rendering device on this PC",
   "描画デバイス": "Rendering device",
   "画像の保存先を開く": "Open the image output folder",

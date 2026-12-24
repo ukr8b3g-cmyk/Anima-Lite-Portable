@@ -49,17 +49,26 @@ for p in (root/'src').rglob('*'):
 for base in (root,folder):
     for rel in ('README.md','README.ja.md','THIRD_PARTY_NOTICES.md','licenses/Luc-LoRA.md'):
         doc=base/rel
-        links=re.findall(r'\]\(([^)]+)\)',doc.read_text('utf8'))
+        content=doc.read_text('utf8')
+        links=re.findall(r'\]\(([^)]+)\)',content)
+        anchors={re.sub(r'[^\w -]','',heading.lower()).replace(' ','-')
+                 for heading in re.findall(r'^#{1,6} (.+)$',content,re.M)}
         for link in links:
             if link.startswith('https://'):continue
             if link.startswith('#'):
-                assert '\n## '+link[1:]+'\n' in doc.read_text('utf8'),(doc,link)
+                assert link[1:] in anchors,(doc,link)
                 continue
             target=(doc.parent/link).resolve()
             assert target.is_relative_to(base) and target.is_file(),(doc,link)
             if target.suffix.lower() in {'.webp','.png'}:
                 with Image.open(target) as im:im.verify()
     for lang in ('README.md','README.ja.md'):
+        guide=(base/lang).read_text('utf8')
+        assert 'TagComplete-Neo-Multi-CSV' in guide
+        for row in json.loads((folder/'app/components.json').read_text('utf8'))['models']:
+            assert row['file'] in guide
+            if row['url'].startswith('https://huggingface.co/'):
+                assert row['url'].replace('/resolve/','/blob/') in guide
         links=re.findall(r'!\[[^]]*\]\(([^)]+)\)',(base/lang).read_text('utf8'))
         assert (len(links),len(set(links)))==((14,10) if lang=='README.md' else (7,7))
         for link in links:
