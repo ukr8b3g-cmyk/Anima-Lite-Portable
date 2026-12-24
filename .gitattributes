@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.csv -text
+*.safetensors binary
+*.webp binary
+*.png binary
+*.ico binary
+licenses/** -text

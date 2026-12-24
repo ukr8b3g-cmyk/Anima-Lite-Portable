@@ -1,0 +1,72 @@
+[
+  {
+    "title": "魔法の図書館",
+    "file": "05.webp",
+    "prompt": "anime illustration, a purple-haired witch girl in a wide-brimmed purple hat with gold stars, wearing a purple capelet and a necklace with a green gem, holding an open book with glowing blue pages, a glowing blue butterfly hovering near her right shoulder, blue eyes, long hair, upper body shot, library background with bookshelves filled with books, warm indoor lighting, detailed anime art style.",
+    "seed": 24402,
+    "name": "lora_luc_anima.safetensors"
+  },
+  {
+    "title": "雪山のふたり",
+    "file": "01.webp",
+    "prompt": "Anime illustration, two people standing side by side on a wooden bridge in winter, girl on the left with long black hair wearing a red coat and pink scarf, boy on the right with short black hair wearing a blue coat and blue scarf, both looking at viewer with crossed arms, snow-covered mountains and trees in the background under a clear blue sky, double-breasted coats with black buttons, bright daylight, medium shot.",
+    "seed": 21670,
+    "name": ""
+  },
+  {
+    "title": "風船とロボット",
+    "file": "09.webp",
+    "prompt": "2D cartoon illustration of a white robot with black limbs and antenna being lifted by three red balloons against a bright blue sky with fluffy white clouds.",
+    "seed": 27134,
+    "name": ""
+  },
+  {
+    "title": "花屋の午後",
+    "file": "02.webp",
+    "prompt": "photo inset, 1girl, 1boy, green apron, white shirt, black hair, brown hair, holding, flower, sunflower, smile, indoors, shop, photorealistic, looking at viewer, short sleeves, pants, flower shop background, shelves with flowers, table with cards",
+    "seed": 22353,
+    "name": ""
+  },
+  {
+    "title": "海辺の灯台",
+    "file": "07.webp",
+    "prompt": "Flat vector illustration of a white yacht moving left to right across blue ocean water with a red and white striped lighthouse on a green cliff in the upper right corner under a solid orange sky.",
+    "seed": 25768,
+    "name": ""
+  },
+  {
+    "title": "小さな旅人",
+    "file": "10.webp",
+    "prompt": "photorealistic product shot of a white puppy sitting inside an open vintage brown suitcase next to a glossy green ball, warm indoor lighting with soft shadows and a blurred background window.",
+    "seed": 27817,
+    "name": ""
+  },
+  {
+    "title": "赤い自転車",
+    "file": "04.webp",
+    "prompt": "Red bicycle parked in front of white brick wall with window, basket filled with yellow flowers and green leaves, black seat and handlebars, silver fenders and rims, shadow cast on ground, bright daylight, vertical composition.",
+    "seed": 23719,
+    "name": ""
+  },
+  {
+    "title": "カフェのひととき",
+    "file": "08.webp",
+    "prompt": "Indoor cafe scene with a waiter in a black vest and tie standing behind a round wooden table, holding a tray with a cup and saucer. A man with short black hair and a beard sits on the left wearing a white shirt and black pants, while a woman with long brown hair in a grey hoodie and black pants sits on the right. The background features wooden furniture, framed pictures on the wall, and a window letting in natural light.",
+    "seed": 26451,
+    "name": ""
+  },
+  {
+    "title": "朝の食卓",
+    "file": "06.webp",
+    "prompt": "top-down still life of a golden glazed croissant and a glass of orange juice on a dark wood table, the croissant positioned on the left and the glass on the right, warm lighting highlighting the pastry's texture and the juice's vibrant color.",
+    "seed": 25085,
+    "name": ""
+  },
+  {
+    "title": "ステージ",
+    "file": "03.webp",
+    "prompt": "anime illustration, three band members performing on stage, center female singer with long black hair singing into microphone wearing black top and beige skirt, left male guitarist with brown hair playing white bass guitar in black shirt, right male bassist with brown hair playing orange bass guitar in blue shirt, purple gradient background, flat lighting, side view, stage performance, cartoon style",
+    "seed": 23036,
+    "name": ""
+  }
+]

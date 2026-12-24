@@ -1,0 +1,52 @@
+Anima Lite   /   Unofficial Windows UI for Anima Turbo
+Anima Turbo 用の非公式操作画面   /   Notices and model terms
+
+The CircleStone Model is licensed by CircleStone Labs LLC under the CircleStone Non-Commercial License. Copyright CircleStone Labs LLC.
+IN NO EVENT SHALL CIRCLESTONE LABS LLC BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH USE OF THIS MODEL.
+
+Modified by ukr8b3g-cmyk. The bundled lora_luc_anima.safetensors is a
+low-rank difference extracted from the author's own Anima Luc work. This
+is an independent project. CircleStone Labs LLC has not approved, validated
+or endorsed this application or the derivative. Any rights to use the
+CircleStone Models or Derivatives are granted directly by CircleStone Labs
+LLC to each recipient under the CircleStone Labs Non-Commercial License
+v1.2 (licenses/CircleStone.md). Its disclaimers and limitations in sections
+5 and 6 apply in full. See also licenses/Luc-LoRA.md.
+
+Built on NVIDIA Cosmos
+Licensed by NVIDIA Corporation under the NVIDIA Open Model License
+The adapted image model and Luc adapter are modified works. NVIDIA does
+not sponsor or endorse this application. See licenses/NVIDIA-Open-Model.txt.
+
+日本語のご案内
+同梱の Luc LoRA は作者が自作の Anima Luc などから差分を抽出したものです。
+Anima とその派生物の利用には CircleStone の条件が適用されます。
+非商用・非本番での利用を前提とし、例外、生成物の扱い、禁止事項は
+licenses/CircleStone.md をご確認ください。アプリの MIT はモデルには適用されません。
+同梱の LoRA を再配布する場合は本通知と適用される利用条件を添付してください。
+
+辞書の追加方法
+標準のタグと日本語訳は asugonomi 氏の Lite 版と本アプリの補足辞書です。
+別途用意した互換 CSV を次の場所に置き、アプリを開き直してください。
+任意の辞書は「設定」でオンにします。追加された標準辞書は該当する Lite 版に優先します。
+app/tags/tag_files/anima_artists.csv
+app/tags/tag_files/anima_characters.csv
+app/tags/tag_files/tags_merged_dedup.csv
+app/tags/translation_files/merged_translations_dedup.csv
+
+Software and data
+Anima Lite code and original supplemental vocabulary, MIT (LICENSE)
+Strata Chat Remote, MIT (licenses/Strata-Chat-Remote.txt)
+Anima Turbo v1.2b Q4_K_M, CircleStone / NVIDIA terms as above
+Qwen3 0.6B Base Q2_K, Apache License 2.0 (licenses/Apache-2.0.txt)
+TAEHV, MIT (licenses/TAEHV.txt)
+stable-diffusion.cpp, MIT (licenses/stable-diffusion.cpp.txt)
+Dictionary by asugonomi v2.0, https://civitai.com/models/2018479?modelVersionId=3445111
+Embedded Python 3.12.10 (runtime/LICENSE.txt)
+Pillow 13.0.0 (runtime/pillow-13.0.0.dist-info/licenses/LICENSE)
+Portions of this software are copyright (c) The FreeType Project
+(www.freetype.org). All rights reserved.
+This software is based in part on the work of the Independent JPEG Group.
+Microsoft Visual C++ 2022 x64 runtime and OpenMP under Microsoft terms.
+CUDA components are supplied only via the optional upstream GPU download.
+See THIRD_PARTY_NOTICES.md for sources, versions and conditions.

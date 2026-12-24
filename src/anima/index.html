@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anima Lite · 非公式UI</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="lite.css">
+<script defer src="language.js"></script>
+<script defer src="lite.js"></script>
+<script defer src="prompt.js"></script>
+<script defer src="tools.js"></script>
+</head>
+<body>
+<header class="top">
+  <h1><img alt="" src="mark.svg">Anima Lite<small class="independent">非公式UI</small></h1>
+  <span class="model"><i data-icon="cube"></i><span id="model"></span></span>
+  <div class="topTools">
+    <button id="language" type="button" class="langButton" data-language>English</button>
+    <label class="device" title="このPCで描画するデバイス">
+      <i data-icon="chip"></i><select id="device" aria-label="描画デバイス"><option value="gpu">GPU（CUDA）</option><option value="cpu">CPU</option></select><i data-icon="down"></i>
+    </label>
+    <button id="output" class="outlined" title="画像の保存先を開く" aria-label="保存先を開く"><i data-icon="folder"></i><span>保存先を開く</span></button>
+    <button id="settings" class="icon" title="タグ補完・保存先・動作設定" aria-label="設定"><i data-icon="gear"></i></button>
+  </div>
+</header>
+<main>
+<form id="config" autocomplete="off">
+  <fieldset id="editor" disabled>
+    <section class="prompt">
+      <div class="row">
+        <h2><label for="prompt"><i data-icon="pen"></i>プロンプト</label></h2>
+        <div class="tools">
+          <button type="button" class="icon" id="favorites" title="プロンプトのお気に入り" aria-label="お気に入り"><i data-icon="star"></i></button>
+          <button type="button" class="icon" id="tidy" title="空白・カンマ・重複タグを整える（Alt ＋ Shift ＋ F）" aria-label="プロンプトを整形"><i data-icon="wand"></i></button>
+          <button type="button" class="icon" id="expandPrompt" title="入力欄を広げる" aria-label="入力欄を広げる" aria-pressed="false"><i data-icon="expand"></i></button>
+          <button type="button" class="icon" id="copy" title="プロンプトをコピー" aria-label="プロンプトをコピー"><i data-icon="copy"></i></button>
+          <button type="button" class="icon" id="clear" title="プロンプトを消去" aria-label="プロンプトを消去"><i data-icon="eraser"></i></button>
+        </div>
+      </div>
+      <div class="inputbox">
+        <textarea id="prompt" required spellcheck="false" placeholder="英語で入力、日本語でタグを検索…" aria-describedby="promptHelp" aria-controls="suggestions" aria-autocomplete="list"></textarea>
+        <div class="row"><small id="promptHelp" title="Tabで候補を確定。選択したタグはCtrl＋↑↓で強度を調整できます。">日本語でタグ検索 ・ Tabで確定</small><small id="length"></small></div>
+      </div>
+    </section>
+    <section>
+      <h2><i data-icon="size"></i>画像サイズ</h2>
+      <div class="presets" aria-label="サイズのプリセット" role="group">
+        <button type="button" data-size="512,512" title="正方形 512 × 512"><span class="ratio"></span>1:1</button>
+        <button type="button" data-size="768,512" title="横長 768 × 512"><span class="ratio wide"></span>3:2</button>
+        <button type="button" data-size="512,768" title="縦長 512 × 768"><span class="ratio tall"></span>2:3</button>
+        <button type="button" data-size="1024,576" title="横長 1024 × 576"><span class="ratio screen"></span>16:9</button>
+        <button type="button" data-size="576,1024" title="縦長 576 × 1024"><span class="ratio phone"></span>9:16</button>
+      </div>
+      <div class="sizes">
+        <label class="value" title="幅を16の倍数で入力">幅<input type="number" id="width" value="512" min="16" step="16" required>px</label>
+        <button type="button" class="icon" id="swap" title="幅と高さを入れ替え" aria-label="幅と高さを入れ替え"><i data-icon="swap"></i></button>
+        <label class="value" title="高さを16の倍数で入力">高さ<input type="number" id="height" value="512" min="16" step="16" required>px</label>
+      </div>
+    </section>
+    <section id="loraSection">
+      <div class="row">
+        <h2><i data-icon="layers"></i><label for="enabled" id="firstTitle">LoRA</label><input id="enabled" type="checkbox" role="switch" aria-label="1つ目のLoRAを使う"></h2>
+        <div class="tools">
+          <button type="button" class="subtle" id="addLora" aria-controls="secondLora" title="2つ目のLoRAと強度を設定">＋ LoRAを追加</button>
+          <button type="button" class="icon" id="trigger" title="LoRA 1 のトリガーワード" aria-label="LoRA 1 のトリガーワード"><i data-icon="key"></i></button>
+          <button type="button" class="icon" id="loraFolder" aria-label="LoRAフォルダーを開く" title="loras フォルダーを開く。Anima用の .safetensors をここに入れます"><i data-icon="folder"></i></button>
+          <button type="button" class="icon" id="refresh" aria-label="LoRA一覧を更新" title="LoRA一覧を更新"><i data-icon="refresh"></i></button>
+        </div>
+      </div>
+      <label class="selectbox"><select id="lora" aria-label="1つ目のLoRA"></select><i data-icon="down"></i></label>
+      <p id="noLora" hidden>右上のフォルダーにAnima用の .safetensors を入れ、一覧を更新してください。</p>
+      <div class="scale" id="strengthRow">
+        <label for="strength">強度</label><input type="range" min="0" max="2" step="0.1" id="strength" value="0.6">
+        <input type="number" min="0" max="2" step="0.1" id="strengthNumber" value="0.6" aria-label="LoRA強度の数値" required>
+      </div>
+      <div id="secondLora" hidden>
+        <div class="row">
+          <h2><i data-icon="layers"></i><label for="enabled2">LoRA 2</label><input id="enabled2" type="checkbox" role="switch" aria-label="2つ目のLoRAを使う"></h2>
+          <div class="tools">
+            <button type="button" class="icon" id="trigger2" title="LoRA 2 のトリガーワード" aria-label="LoRA 2 のトリガーワード"><i data-icon="key"></i></button>
+            <button type="button" class="subtle" id="removeLora" title="2つ目の設定欄を閉じます。ファイルは残ります"><i data-icon="close"></i>外す</button>
+          </div>
+        </div>
+        <label class="selectbox"><select id="lora2" aria-label="2つ目のLoRA"></select><i data-icon="down"></i></label>
+        <p id="needSecond" hidden>上のフォルダーに別のAnima用LoRAを入れ、一覧を更新してください。</p>
+        <div class="scale" id="strengthRow2">
+          <label for="strength2">強度</label><input type="range" min="0" max="2" step="0.1" id="strength2" value="0.6" aria-label="2つ目のLoRA強度">
+          <input type="number" min="0" max="2" step="0.1" id="strengthNumber2" value="0.6" aria-label="2つ目のLoRA強度の数値" required>
+        </div>
+      </div>
+    </section>
+    <section class="seedSection">
+      <div class="seedRow">
+        <h2><label for="seed"><i data-icon="hash"></i>シード</label></h2>
+        <div class="seedField">
+          <input type="number" id="seed" min="0" max="2147483647" step="1" value="4631" required>
+          <button class="icon" type="button" id="dice" title="新しいシードに変更して固定" aria-label="新しいシードに変更して固定"><i data-icon="dice"></i></button>
+        </div>
+        <label class="check"><input type="checkbox" id="random">毎回ランダム</label>
+      </div>
+      <details id="advanced">
+        <summary><i data-icon="sliders"></i>詳細設定<small id="summary"></small><i data-icon="down"></i></summary>
+        <div class="steps">
+          <label title="ノイズを取り除く反復回数。標準は8">ステップ<input id="steps" type="number" min="1" max="100" step="1" value="8" required></label>
+          <label title="プロンプトに従う強さ。Anima Turboの標準は1.0">CFG<input id="cfg" type="number" min="0.1" max="30" step="0.1" value="1.0" required></label>
+        </div>
+        <label class="check"><input id="hold" type="checkbox" checked>生成後もGPUモデルを保持</label>
+        <small id="holdText">GPU・8ステップ・CFG 1.0で有効。LoRAは2本まで使用できます。</small>
+        <button class="subtle" type="button" id="reset"><i data-icon="reset"></i>詳細設定を初期値に戻す</button>
+      </details>
+    </section>
+  </fieldset>
+  <div class="action">
+    <div id="install" hidden>
+      <div class="row"><span id="installLabel" role="status">モデルを確認中</span><button type="button" class="subtle" id="installAction">中断</button></div>
+      <progress id="installBar" aria-label="取得の進み具合"></progress>
+      <div class="row"><small id="installBytes"></small><button type="button" id="useExisting" class="subtle">手元のファイルを使う</button></div>
+    </div>
+    <div class="outputRow">
+      <label class="selectbox"><select id="format" aria-label="保存形式" title="生成した画像を保存する形式">
+        <option value="webp">WebP</option><option value="png">PNG</option><option value="jpg">JPEG</option><option value="avif">AVIF</option>
+      </select><i data-icon="down"></i></label>
+      <div class="scale" id="qualityRow">
+        <label for="qualitySlider" id="qualityLabel">品質</label>
+        <input type="range" min="1" max="100" step="1" id="qualitySlider" value="70">
+        <input type="number" min="1" max="100" step="1" id="quality" value="70" aria-label="品質の数値" required>
+      </div>
+    </div>
+    <div class="row status"><span id="status" role="status"></span><button type="button" id="undo" hidden>元に戻す</button><button type="button" id="useCpu" hidden>CPUに切り替え</button></div>
+    <div class="drawRow">
+      <label class="selectbox" title="1枚ずつ生成し、シードを1ずつ進めます。"><select id="batch" aria-label="生成枚数">
+        <option value="1">1枚</option><option value="2">2枚</option><option value="4">4枚</option><option value="8">8枚</option>
+      </select><i data-icon="down"></i></label>
+      <button type="submit" id="generate" disabled><i data-icon="spark"></i>画像を生成<kbd>Ctrl + Enter</kbd></button>
+      <button type="button" id="stop" hidden><i data-icon="stop"></i>生成を中断</button>
+    </div>
+  </div>
+</form>
+<div class="workspace">
+  <div class="row previewBar">
+    <h2 id="previewTitle"><i data-icon="picture"></i>プレビュー</h2><span id="badge"></span>
+    <div class="tools">
+      <button id="apply" class="subtle" title="表示中の画像の条件を入力欄に反映"><i data-icon="apply"></i><span>この設定を使う</span></button>
+      <button id="zoom" class="icon" title="画像を拡大" aria-label="画像を拡大"><i data-icon="expand"></i></button>
+    </div>
+  </div>
+  <div class="stage" aria-labelledby="previewTitle">
+    <button class="arrow" id="prev" title="前の画像" aria-label="前の画像"><i data-icon="left"></i></button>
+    <button id="full" title="拡大して表示"><img id="picture" alt=""></button>
+    <span class="empty" id="empty" hidden></span>
+    <button class="arrow" id="next" title="次の画像" aria-label="次の画像"><i data-icon="right"></i></button>
+    <div id="progress" hidden><span></span><b id="elapsed" role="status"></b><progress id="stepsDone" hidden></progress></div>
+    <div id="dropHint" hidden>画像をドロップして設定を復元</div>
+  </div>
+  <div id="info" class="info"></div>
+  <section class="library">
+    <div class="row libraryBar">
+      <div role="group" aria-label="画像一覧の切り替え">
+        <button id="samples" aria-pressed="true">作例</button>
+        <button id="history" aria-pressed="false">生成履歴<span id="count"></span></button>
+      </div>
+      <div class="tools"><button type="button" class="subtle" id="compare" title="表示中の画像と別の1枚を比較"><i data-icon="compare"></i>比較</button><small id="position"></small><button id="reload" class="icon" hidden title="保存した画像の一覧を更新" aria-label="生成履歴を更新"><i data-icon="refresh"></i></button></div>
+    </div>
+    <div class="strip" id="strip" aria-label="画像一覧"></div>
+  </section>
+</div>
+</main>
+<div id="suggestions" role="listbox" aria-label="タグ候補" hidden></div>
+<dialog class="popup" id="firstRun" aria-labelledby="setupTitle">
+  <div class="row"><h2 id="setupTitle"><i data-icon="cube"></i>画像生成の準備</h2><button id="setupLanguage" type="button" class="langButton" data-language>English</button><button type="button" data-close class="icon" aria-label="あとで確認"><i data-icon="close"></i></button></div>
+  <p class="reviewLead">このPCで画像を生成します。手元にある対応ファイルはそのまま使えます。</p>
+  <div class="assetList">
+    <div><span>Anima Turbo v1.2b · Q4_K_M</span><b id="have0"></b></div>
+    <div><span>Qwen3 0.6B · Q2_K</span><b id="have1"></b></div>
+    <div><span>TAEHV · 軽量デコーダー</span><b id="have2"></b></div>
+    <div><span id="reviewEngine"></span><b id="haveEngine"></b></div>
+  </div>
+  <div class="row reviewSize"><strong id="neededSize" role="status"></strong><button id="reviewSource" class="subtle" type="button">参照先を追加</button></div>
+  <p class="termsNote">Anima と同梱の Luc LoRA は原則として非商用の利用に限られます。生成した画像は第三者の権利などを守って商用利用できます。</p>
+  <div class="licenseLinks"><a href="license/anima" target="_blank" rel="noopener">Anima の利用条件</a><a href="license/cosmos" target="_blank" rel="noopener">NVIDIA Cosmos</a><a href="license/notice" target="_blank" rel="noopener">その他のライセンス</a></div>
+  <label class="check agreement"><input id="acceptTerms" type="checkbox">モデルと同梱LoRAの利用条件を確認し、同意します</label>
+  <div class="buttons"><button type="button" data-close>あとで</button><button type="button" class="primary" disabled id="prepareNow">準備を開始</button></div>
+</dialog>
+<dialog class="popup" id="preferences" aria-labelledby="settingsTitle">
+  <div class="row"><h2 id="settingsTitle"><i data-icon="gear"></i>設定</h2><button class="icon" data-close aria-label="閉じる"><i data-icon="close"></i></button></div>
+  <section>
+    <details id="setupInfo"><summary>モデルとエンジン　<span id="readyStatus"></span></summary>
+      <small>選んだフォルダー内で一致したファイルをそのまま利用します。足りない分は自動取得します。</small>
+      <div id="locations"></div>
+      <div class="licenseLinks"><a href="license/anima" target="_blank" rel="noopener">Anima の利用条件</a><a href="license/cosmos" target="_blank" rel="noopener">NVIDIA Cosmos</a><a href="license/notice" target="_blank" rel="noopener">ライセンス一覧</a></div>
+      <div class="row"><button id="selectSource" class="outlined">参照先を追加</button><button id="resetSource" class="subtle">参照先をリセット</button><button id="recheck" class="subtle">再確認</button></div>
+    </details>
+  </section>
+  <section>
+    <div class="row"><h3>タグ補完</h3><label class="check"><input id="suggest" type="checkbox" role="switch">入力中に表示</label></div>
+    <div class="checkGrid">
+      <label class="check"><input type="checkbox" id="dict-main">タグ辞書</label>
+      <label class="check"><input type="checkbox" id="dict-ja">日本語翻訳</label>
+      <label class="check"><input type="checkbox" id="dict-artist">Anima アーティスト</label>
+      <label class="check"><input type="checkbox" id="dict-character">Anima キャラクター</label>
+    </div>
+    <div class="row"><label>候補の表示数 <select id="rows"><option>4</option><option>6</option><option>8</option><option>10</option></select></label>
+      <div class="tools"><button class="icon" title="辞書フォルダーを開く" aria-label="辞書フォルダーを開く" id="dictFolder"><i data-icon="folder"></i></button><button id="rebuild" class="subtle"><i data-icon="refresh"></i>再読み込み</button></div>
+    </div>
+    <small id="dictState"></small>
+    <small>標準は Lite 版です。アーティスト専用・キャラクター展開の追加辞書は任意です。<a href="license/notice" target="_blank" rel="noopener">追加方法</a></small>
+  </section>
+  <section>
+    <h3>画像の保存</h3>
+    <div class="row"><output id="destination"></output><button id="pick" class="outlined">変更</button><button id="resetFolder" class="icon" title="保存先を初期値に戻す" aria-label="保存先を初期値に戻す"><i data-icon="reset"></i></button></div>
+    <div class="checkGrid">
+      <label class="check"><input id="daily" type="checkbox">日付別フォルダー</label>
+      <label class="check"><input id="embed" type="checkbox">生成情報を埋め込む</label>
+    </div>
+    <small>埋め込みをオンにすると、画像を渡した相手もプロンプトやLoRA名を読めます。</small>
+  </section>
+  <section>
+    <h3>動作</h3>
+    <div class="checkGrid">
+      <label class="check"><input id="remember" type="checkbox">前回の入力を記憶</label>
+      <label class="check" title="手動で整形するには Alt＋Shift＋F"><input id="autoFormat" type="checkbox">生成時に自動整形</label>
+    </div>
+    <label>GPUモデルの保持時間 <select id="idle"><option value="0">保持しない</option><option value="30">30秒</option><option value="60">60秒</option><option value="120">120秒</option></select></label>
+  </section>
+  <div class="buttons"><button data-close>キャンセル</button><button class="primary" id="savePrefs">設定を保存</button></div>
+</dialog>
+<dialog class="popup" id="favDialog" aria-label="お気に入り">
+  <div class="row"><h2><i data-icon="star"></i>お気に入り</h2><button class="icon" data-close aria-label="閉じる"><i data-icon="close"></i></button></div>
+  <section><div class="row"><input id="favName" type="text" maxlength="80" placeholder="現在の設定に名前を付ける" aria-label="お気に入りの名前"><button id="saveFav" class="primary">保存</button></div></section>
+  <div id="favList"></div>
+</dialog>
+<dialog class="popup" id="triggerDialog" aria-label="トリガーワード">
+  <div class="row"><h2><i data-icon="key"></i>トリガーワード</h2><button class="icon" data-close aria-label="閉じる"><i data-icon="close"></i></button></div>
+  <section><h3 id="triggerName"></h3><textarea id="triggerText" aria-label="トリガーワード" rows="3" maxlength="2000" placeholder="任意の英語タグをカンマで区切って入力"></textarea><small id="triggerSource"></small></section>
+  <div class="buttons"><button id="registerTrigger" class="outlined">このLoRAに登録</button><button class="primary" id="insertTrigger">プロンプトに追加</button></div>
+</dialog>
+<dialog class="popup" id="comparison" aria-label="画像を比較">
+  <div class="row"><h2><i data-icon="compare"></i>画像を比較</h2><div class="tools"><button id="sideBySide" aria-pressed="true">横並び</button><button id="splitView" aria-pressed="false">スライダー</button><button class="icon" data-close aria-label="閉じる"><i data-icon="close"></i></button></div></div>
+  <div class="pairLabels"><span id="labelA"></span><span id="labelB"></span></div>
+  <div id="pair"><img id="leftPic" alt="比較元 A"><img id="rightPic" alt="比較先 B"><input id="reveal" type="range" value="50" aria-label="2枚の境界を移動" hidden></div>
+  <div class="row"><small>Bの画像を選択</small><button id="swapPair" class="subtle"><i data-icon="swap"></i>AとBを入れ替え</button></div>
+  <div class="strip" id="pairStrip"></div>
+</dialog>
+<dialog id="lightbox" aria-label="画像の拡大表示">
+  <button id="close" class="arrow" aria-label="閉じる" title="閉じる（Esc）"><i data-icon="close"></i></button>
+  <img alt="" id="large">
+</dialog>
+</body></html>
