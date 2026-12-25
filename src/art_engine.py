@@ -9,10 +9,10 @@ import shutil
 import stat
 import subprocess
 import tempfile
-import time
 
 import assets
 import anima_worker
+from anima_worker import GPUUnavailable, gpu_warning
 
 release = anima_worker.worker.release
 
@@ -77,41 +77,6 @@ def decode(data, fmt, expected=None):
         return im.convert('RGB')
 
 
-def gpu_limits(width, height):
-    # The TAEHV decoder cannot use the engine's tiled fallback. Give the
-    # full decode graph headroom while leaving small jobs at their old budget.
-    pixels = width * height
-    if pixels > 1024 * 768:
-        return '3.0', 5
-    if pixels > 768 * 768:
-        return '2.375', 4
-    return '1.75', 4
-
-
-def make_room(loading=False):
-    if anima_worker.worker.held() and (loading or gpu_warning(retries=0,minimum=4)):
-        release()
-
-
-def gpu_warning(retries=3, minimum=4):
-    try:
-        info = subprocess.run(['nvidia-smi.exe', '-i', '0', '--query-gpu=memory.free,utilization.gpu',
-                               '--format=csv,noheader,nounits'], capture_output=True, timeout=4,
-                              creationflags=subprocess.CREATE_NO_WINDOW, check=True)
-        free, load = map(int, info.stdout.split(b','))
-    except (OSError, ValueError, subprocess.SubprocessError):
-        return 'GPUの空き容量が確認できません。'
-    if free < minimum * 1024:
-        return f'空きVRAMは{free} MiBです。{minimum} GiB以上が必要です。'
-    if load >= 80:
-        # A single sample often still covers the just-finished LLM decode.
-        if retries:
-            time.sleep(.35)
-            return gpu_warning(retries-1, minimum)
-        return f'GPUが高負荷です（使用率{load}%）。'
-    return ''
-
-
 def render_image(prompt, seed, device, control, width, height, *, adapter=None, steps=8, cfg=1, reuse=False):
     if re.search(r'<\s*lora\s*:', prompt, re.I):
         raise ValueError('プロンプト内のLoRA指定を外し、LoRAの一覧から選んでください。')
@@ -119,20 +84,19 @@ def render_image(prompt, seed, device, control, width, height, *, adapter=None, 
     exe,weights,encoder,decoder = assets.paths(device)
     threads = min(12 if gpu else 24, os.cpu_count() or 1)
     server = exe.with_name('sd-server.exe')
-    batch = getattr(control,'lite_batch',False)
     loras=getattr(control,'lite_loras',None) if gpu and adapter and reuse else None
-    if reuse and (not adapter or loras) and (batch or (gpu and steps==8 and cfg==1)) and server.is_file():
+    if reuse and (not adapter or loras) and server.is_file():
         command = [server,'--diffusion-model',weights,'--llm',encoder,'--taesd',decoder,
                    '-t',str(threads),'--steps',str(steps),'--sampling-method','euler','--cfg-scale',f'{cfg:g}']
         try:
             if loras:
                 return anima_worker.worker.render(command,prompt,seed,width,height,control,decode,loras=loras)
             return anima_worker.worker.render(command,prompt,seed,width,height,control,decode)
+        except GPUUnavailable:
+            # A second full render under the same memory pressure will not help.
+            raise
         except (OSError,http.client.HTTPException,ValueError,KeyError,IndexError,TypeError,subprocess.SubprocessError):
             control.check()
-            warning = gpu_warning(minimum=gpu_limits(width,height)[1]) if gpu else ''
-            if warning:
-                raise ValueError(warning)
             control.art_execution = '単発（高速起動に失敗）'
     if gpu:
         release()
@@ -154,12 +118,12 @@ def render_image(prompt, seed, device, control, width, height, *, adapter=None, 
                    '--sampling-method', 'euler', '-t', str(threads), '-s', str(seed),
                    '-p', prompt, '-o', path]
         if gpu:
-            command.extend(['--rng', 'cuda', '--max-vram', gpu_limits(width, height)[0]])
+            command.extend(['--rng', 'cuda'])
         if adapter:
             command.extend(['--lora-model-dir', work, '--lora-apply-mode', 'forward'])
         control.check()
         log_path=Path(work)/'engine.log'
-        capture = log_path.open('w+b') if adapter or hasattr(control,'observe') else nullcontext(subprocess.DEVNULL)
+        capture = log_path.open('w+b') if gpu or adapter or hasattr(control,'observe') else nullcontext(subprocess.DEVNULL)
         if hasattr(control,'observe'):
             control.observe(log_path)
         with capture as log, subprocess.Popen(command, cwd=work, env=assets.child_env(gpu),
@@ -174,6 +138,10 @@ def render_image(prompt, seed, device, control, width, height, *, adapter=None, 
                     proc.kill()
                     proc.wait()
             control.check()
+            if gpu and (proc.returncode or not path.is_file()):
+                warning = gpu_warning(log)
+                if warning:
+                    raise GPUUnavailable(warning)
             for item, alias in zip(adapters, aliases):
                 try:
                     item.update(lora_result(log, alias if len(adapters)>1 else None))

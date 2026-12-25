@@ -123,7 +123,7 @@ const labels={
   "ステップ": "Steps",
   "プロンプトに従う強さ。Anima Turboの標準は1.0": "Prompt guidance. The default for Anima Turbo is 1.0.",
   "生成後もGPUモデルを保持": "Keep the model in GPU memory",
-  "GPU・8ステップ・CFG 1.0で有効。LoRAは2本まで使用できます。": "Available on GPU at 8 steps and CFG 1.0 with up to two LoRAs.",
+  "GPUで有効。LoRAは2本まで使用できます。": "Available on GPU with up to two LoRAs.",
   "詳細設定を初期値に戻す": "Reset advanced settings",
   "モデルを確認中": "Checking models",
   "中断": "Stop",
@@ -249,8 +249,8 @@ const labels={
   " ステップ　 CFG ": " steps · CFG ",
   "設定でGPUの保持時間を変更できます。": "Set the GPU retention time in Settings.",
   "生成後": "Keep loaded for ",
-  "秒間保持。待機中も約2.1 GiBのVRAMを使います。": " seconds after generation. Uses about 2.1 GiB of VRAM while idle.",
-  "生成後の保持はGPU・8ステップ・CFG 1.0で使えます。": "Available on GPU with 8 steps and CFG 1.0.",
+  "秒間保持。待機中のVRAM使用量は生成条件によって変わります。": " seconds after generation. Idle VRAM use depends on the generation settings.",
+  "生成後の保持はGPUで使えます。": "Available on GPU.",
   "None（未選択）": "None",
   "LoRAがありません": "No LoRAs found",
   "が見つからないため、該当する欄をオフにしました。": " not found. The affected slots were turned off.",
@@ -357,7 +357,8 @@ const labels={
   "選んだLoRAが見つかりません。画像生成設定で一覧を更新し、選び直してください。": "LoRA not found. Refresh the list and choose again.",
   "LoRAの強さは0.1〜2.0で指定してください。": "Set LoRA strength between 0.1 and 2.0.",
   "LoRAを適用できませんでした。Anima対応のファイルを選び直してください。": "Could not apply the LoRA. Choose an Anima-compatible file.",
-  "GPUの空き容量が確認できません。": "Free GPU memory is unavailable.",
+  "画像の復元に必要なGPUメモリを確保できませんでした。解像度を下げるか、ほかのGPU処理が終わってから再試行してください。": "GPU memory allocation failed during decoding. Lower the resolution or wait for other GPU tasks to finish.",
+  "GPUメモリを確保できませんでした。ほかのGPU処理を確認するか、解像度を下げてください。": "GPU memory allocation failed. Check other GPU tasks or lower the resolution.",
   "プロンプト内のLoRA指定を外し、LoRAの一覧から選んでください。": "Remove LoRA references from the prompt and select files from the LoRA list.",
   "LoRAの専用フォルダーを確認してください。": "Check the LoRA folder.",
   "LoRAフォルダーを開けません。場所とアクセス権を確認してください。": "Cannot open the LoRA folder. Check its location and permissions.",
@@ -416,8 +417,6 @@ function localMessage(s){
     .replace(/^モデルを確認中　/,'Checking model · ')
     .replace(/^処理を完了できませんでした。/,'Could not complete the operation. ')
     .replace(/^取得中　/,'Downloading · ')
-    .replace(/^空きVRAMは(\d+) MiBです。([\d.]+) GiB以上が必要です。$/,'Free VRAM $1 MiB. At least $2 GiB required.')
-    .replace(/^GPUが高負荷です（使用率(\d+)%）。$/,'GPU busy ($1% used).')
     .replace(/^空き容量が不足しています。約([\d.]+) GBの空きを確保してください。$/,'Free up about $1 GB and try again.')
     .replace(/^「(.*)」を適用できませんでした。Anima用のLoRAを選んでください。$/,'Could not apply “$1”. Choose a LoRA for Anima.')
     .replace(/^(.+) の取得に失敗しました(.*)。接続と空き容量を確認し、再開してください。$/,'Download failed for $1 $2. Check your connection and disk space, then resume.')

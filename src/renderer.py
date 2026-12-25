@@ -14,8 +14,7 @@ EXAMPLE = ('1woman, solo, adult, short dark hair, amber eyes, blue jacket, cowbo
            'Warm sunlight falls from the right.')
 
 
-class GPUUnavailable(ValueError):
-    pass
+GPUUnavailable = engine.GPUUnavailable
 
 
 def dimensions(w, h):
@@ -56,21 +55,12 @@ def generate(prompt, width, height, name, control, strength=STRENGTH, seed=SEED,
     adapter = [first, second] if first and second else first or second
     lite = getattr(control,'lite_job',False) is True
     reuse = (not adapter or (lite and device=='gpu')) and (
-        (lite and control.lite_batch) or (device=='gpu' and hold and steps==8 and cfg==1))
+        (lite and control.lite_batch) or (device=='gpu' and hold))
     if lite and adapter and reuse:
         from lite_jobs import LoRASet
         control.lite_loras=LoRASet(adapter)
     if not reuse:
         engine.release()
-    if device == 'gpu':
-        minimum = engine.gpu_limits(width, height)[1]
-        warning = engine.gpu_warning(minimum=minimum)
-        if warning and engine.anima_worker.worker.held():
-            engine.release()
-            control.check()
-            warning = engine.gpu_warning(minimum=minimum)
-        if warning:
-            raise GPUUnavailable(warning)
     control.check()
     options = {'reuse': True} if reuse else {}
     image = engine.render_image(prompt, seed, device, control, width, height, adapter=adapter,

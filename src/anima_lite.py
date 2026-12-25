@@ -332,7 +332,7 @@ class AnimaLite(ThreadingHTTPServer):
             return dict(result,partialError=str(exc))
         finally:
             if count>1 and (control.lite_cpu or not params['hold'] or control.is_set()
-                            or params['cfg']!=1 or params['steps']!=8 or len(control.completed)<count):
+                            or len(control.completed)<count):
                 engine.release()
             with self.lock:
                 self.job=None

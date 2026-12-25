@@ -15,10 +15,28 @@ import time
 IDLE_SECONDS = 60
 
 
+def gpu_warning(log, offset=0):
+    """Report an allocation failure only when the engine actually failed."""
+    if not log:
+        return ''
+    log.seek(0, 2)
+    log.seek(max(offset, log.tell() - 131072))
+    tail=log.read().lower()
+    if b'vae decode compute failed' in tail and b'out of memory' in tail:
+        return '画像の復元に必要なGPUメモリを確保できませんでした。解像度を下げるか、ほかのGPU処理が終わってから再試行してください。'
+    if any(key in tail for key in (b'out of memory', b'cudaerrormemoryallocation', b'cuda error: memory allocation')):
+        return 'GPUメモリを確保できませんでした。ほかのGPU処理を確認するか、解像度を下げてください。'
+    return ''
+
+
+class GPUUnavailable(ValueError):
+    pass
+
+
 class Worker:
     def __init__(self):
         self.lock = threading.RLock()
-        self.timer = self.proc = self.work = None
+        self.timer = self.proc = self.work = self.log_path = None
 
     def _stop(self):
         if self.timer:
@@ -32,6 +50,7 @@ class Worker:
         if self.work:
             self.work.cleanup()
             self.work = None
+        self.log_path = None
 
     def release(self):
         with self.lock:
@@ -61,7 +80,7 @@ class Worker:
         if loras:
             args.extend(loras.stage(Path(self.work.name),control))
         if not cpu:
-            args.extend(['--max-vram','3','--rng','cuda'])
+            args.extend(['--rng','cuda'])
         self.log_path = Path(self.work.name)/'progress.log' if hasattr(control,'observe') else None
         output = self.log_path.open('wb') if self.log_path else None
         try:
@@ -72,7 +91,7 @@ class Worker:
             if output: output.close()
         self.command = command
         self.lora_key = loras.key if loras else None
-        deadline = time.monotonic()+20
+        deadline = time.monotonic()+120
         while self.proc.poll() is None and time.monotonic()<deadline:
             control.check()
             conn = http.client.HTTPConnection('127.0.0.1',self.port,timeout=.08)
@@ -89,18 +108,28 @@ class Worker:
 
     @staticmethod
     def _post(port, headers, body, control):
-        conn = http.client.HTTPConnection('127.0.0.1',port,timeout=120)
+        # A CPU batch or large canvas can spend minutes waiting for its first byte.
+        # Bound a stalled request without cutting off a normal slow render.
+        pixels = body['width'] * body['height']
+        timeout = max(600, 300 * (pixels / (512 * 512)) * (body['steps'] / 8))
+        conn = http.client.HTTPConnection('127.0.0.1',port,timeout=10)
         try:
             control.check()
             conn.connect()
             sock = conn.sock
+            sock.settimeout(timeout)
             control.track(sock)
             try:
                 conn.request('POST','/sdapi/v1/txt2img',json.dumps(body).encode(),headers)
                 response = conn.getresponse()
                 if response.status!=200:
                     raise OSError('Anima render failed')
-                raw = json.loads(response.read(16_000_000))['images'][0]
+                # Bounded base64 PNG response, scaled for the requested image.
+                limit = max(16_000_000, 1_048_576 + pixels * 6)
+                payload = response.read(limit + 1)
+                if len(payload) > limit:
+                    raise ValueError('Anima image response too large')
+                raw = json.loads(payload)['images'][0]
                 return base64.b64decode(raw.split(',')[-1],validate=True)
             finally:
                 control.forget(sock)
@@ -110,6 +139,7 @@ class Worker:
     def render(self, command, prompt, seed, width, height, control, decode, *, loras=None):
         with self.lock:
             success = False
+            offset = 0
             try:
                 if self.timer:
                     self.timer.cancel()
@@ -125,7 +155,8 @@ class Worker:
                             sampler_name='Euler',cfg_scale=getattr(control,'lite_cfg',1.0),batch_size=1,n_iter=1)
                 if loras:
                     loras.apply(body)
-                    offset=self.log_path.stat().st_size
+                if self.log_path:
+                    offset = self.log_path.stat().st_size
                 port,headers = self.port,self.headers
                 data = control.run(lambda:self._post(port,headers,body,control))
                 if loras:
@@ -140,6 +171,17 @@ class Worker:
                 timer.start()
                 success = True
                 return image
+            except (OSError, http.client.HTTPException, ValueError, KeyError, IndexError, TypeError, subprocess.SubprocessError) as exc:
+                control.check()
+                if self.log_path and not getattr(control, 'lite_cpu', False):
+                    try:
+                        with self.log_path.open('rb') as log:
+                            warning = gpu_warning(log, offset)
+                    except OSError:
+                        warning = ''
+                    if warning:
+                        raise GPUUnavailable(warning) from exc
+                raise
             finally:
                 if not success:
                     self._stop()

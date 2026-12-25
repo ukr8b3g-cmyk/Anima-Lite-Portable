@@ -98,7 +98,7 @@ for(const box of [$('qualitySlider'),$('quality')]) box.oninput=()=>{
   notify();saveLater();
 };
 function canReuse() {
-  return $('device').value==='gpu' && +$('steps').value===8 && +$('cfg').value===1;
+  return $('device').value==='gpu';
 }
 function update() {
   const w=+$('width').value,h=+$('height').value;
@@ -121,8 +121,8 @@ function update() {
   $('summary').textContent=$('steps').value+tr(' ステップ　 CFG ')+Number($('cfg').value).toFixed(1);
   $('hold').disabled=!prefs.idle;
   $('holdText').textContent=!prefs.idle?tr('設定でGPUの保持時間を変更できます。'):
-    canReuse()&&$('hold').checked?tr('生成後')+prefs.idle+tr('秒間保持。待機中も約2.1 GiBのVRAMを使います。')
-       :tr('生成後の保持はGPU・8ステップ・CFG 1.0で使えます。');
+    canReuse()&&$('hold').checked?tr('生成後')+prefs.idle+tr('秒間保持。待機中のVRAM使用量は生成条件によって変わります。')
+       :tr('生成後の保持はGPUで使えます。');
   if(!busy) notify();
   if(initialized)saveLater();
 }
