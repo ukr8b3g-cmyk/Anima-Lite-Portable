@@ -52,24 +52,19 @@ async function api(route,data={}) {
   const r=await fetch(route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
   if (!r.ok) throw Error(r.status===413?tr('入力が長すぎます。短くしてお試しください。'):tr('Anima Lite を開き直してください。'));
   const reply=await r.json();
-  if (typeof reply.error==='string') throw Object.assign(Error(localMessage(reply.error)),{canUseCpu:reply.canUseCpu});
+  if (typeof reply.error==='string') throw Error(localMessage(reply.error));
   return reply;
 }
 function notify(message='',error=false) {
   $('status').textContent=message;
   $('status').dataset.error=error;
   $('undo').hidden=!undo;
-  $('useCpu').hidden=true;
 }
 function failure(e) {
   notify(e instanceof TypeError?tr('接続できません。Anima Lite を開き直してください。'):e.message,true);
-  if(e.canUseCpu) $('useCpu').hidden=false;
 }
-$('useCpu').onclick=()=>{
-  $('device').value='cpu';$('device').onchange();notify(tr('CPUに切り替えました。'));
-};
 function read() {
-  const data={prompt:$('prompt').value,device:$('device').value,hold:$('hold').checked,
+  const data={prompt:$('prompt').value,device:currentDevice(),hold:$('hold').checked,
     format:$('format').value,random:$('random').checked};
   for(const id of slots) data['lora'+id]=$('enabled'+id).checked?$('lora'+id).value:'';
   for (const k of numeric) data[k]=$(k).valueAsNumber;
@@ -97,8 +92,9 @@ for(const box of [$('qualitySlider'),$('quality')]) box.oninput=()=>{
   if(box.validity.valid) setFormat($('format').value,box.valueAsNumber);
   notify();saveLater();
 };
+function currentDevice(){return cudaAvailable?'gpu':'cpu';}
 function canReuse() {
-  return $('device').value==='gpu';
+  return currentDevice()==='gpu';
 }
 function update() {
   const w=+$('width').value,h=+$('height').value;
@@ -119,7 +115,7 @@ function update() {
   $('enabled2').disabled=$('secondLora').hidden||!$('lora2').value;
   $('strength2').disabled=$('strengthNumber2').disabled=$('enabled2').disabled;
   $('summary').textContent=$('steps').value+tr(' ステップ　 CFG ')+Number($('cfg').value).toFixed(1);
-  $('hold').disabled=!prefs.idle;
+  $('hold').disabled=!prefs.idle||!canReuse();
   $('holdText').textContent=!prefs.idle?tr('設定でGPUの保持時間を変更できます。'):
     canReuse()&&$('hold').checked?tr('生成後')+prefs.idle+tr('秒間保持。待機中のVRAM使用量は生成条件によって変わります。')
        :tr('生成後の保持はGPUで使えます。');
@@ -157,10 +153,8 @@ function listLoRAs(names) {
   update();
 }
 function restore(settings) {
-  const previousDevice=$('device').value;
   if(settings.prompt!==undefined) $('prompt').value=settings.prompt;
   for(const k of numeric) if(settings[k]!==undefined) $(k).value=settings[k];
-  if(settings.device==='cpu'||settings.device==='gpu'&&cudaAvailable) $('device').value=settings.device;
   if([1,2,4,8].includes(settings.count))$('batch').value=settings.count;
   if(settings.hold!==undefined) $('hold').checked=settings.hold;
   const fmt=settings.format||(settings.sample?$('format').value:'webp');
@@ -186,7 +180,6 @@ function restore(settings) {
   }
   update();
   releaseIdle();
-  if(initialized && previousDevice!==$('device').value)runSetup();
   if(missing.length) notify(missing.join('、')+tr('が見つからないため、該当する欄をオフにしました。'),true);
   else notify(settings.legacy?tr('旧画像のためプロンプトは変更していません。'):tr('入力欄に設定を反映しました。'));
 }
@@ -285,7 +278,6 @@ function releaseIdle(){
   if(!prefs.idle||!$('hold').checked||!canReuse()) api('release').catch(failure);
 }
 $('editor').onchange=releaseIdle;
-$('device').onchange=()=>{update();releaseIdle();saveLater();runSetup();};
 
 function addInfo(type,text,title=''){
   const span=document.createElement('span');
@@ -399,7 +391,7 @@ function setBusy(flag){
   $('generate').hidden=flag;
   $('progress').hidden=$('stop').hidden=!flag;
   $('stop').disabled=false;
-  $('device').disabled=$('editor').disabled=$('reload').disabled=flag;
+  $('editor').disabled=$('reload').disabled=flag;
   $('language').disabled=$('settings').disabled=$('batch').disabled=$('undo').disabled=flag;
   $('format').disabled=$('quality').disabled=$('qualitySlider').disabled=flag;
   $('apply').disabled=flag||!active?.width;
@@ -479,7 +471,7 @@ function showReview(s){
   const open=$('firstRun').open;
   review=s;
   s.available.forEach((found,i)=>$('have'+i).textContent=found?tr('検出済み'):tr('取得'));
-  $('reviewEngine').textContent=tr('描画エンジン · ')+(s.device==='gpu'?'NVIDIA GPU':'CPU');
+  $('reviewEngine').textContent=tr('描画エンジン · ')+'CPU + NVIDIA GPU';
   $('haveEngine').textContent=s.engineReused?tr('検出済み'):s.cached?tr('展開のみ'):tr('取得');
   const bytes=s.total-s.done;
   $('neededSize').textContent=bytes?tr('追加取得　約')+(bytes>=1e9?(bytes/1e9).toFixed(2)+' GB':Math.ceil(bytes/1e6)+' MB'):tr('追加ダウンロードなし');
@@ -493,10 +485,9 @@ $('prepareNow').onclick=()=>{
   $('firstRun').close();
   runSetup('setup-accept',{revision,consent:true});
 };
-$('reviewSource').onclick=()=>{$('firstRun').close();runSetup('setup-source');};
 function paintSetup(s,refresh=false){
   setupView=s;
-  const ready=s.phase==='ready' && s.device===$('device').value;
+  const ready=s.phase==='ready' && s.device===currentDevice();
   getting=['checking','download','install'].includes(s.phase);
   $('install').hidden=ready;
   $('generate').disabled=!ready;
@@ -507,14 +498,14 @@ function paintSetup(s,refresh=false){
   $('installBytes').textContent=s.total?(s.done/1e6).toFixed(0)+' / '+(s.total/1e6).toFixed(0)+' MB':'';
   if(s.total){$('installBar').max=s.total;$('installBar').value=s.done;}
   else $('installBar').removeAttribute('value');
-  $('readyStatus').textContent=ready?tr('準備完了'):localMessage(s.message);
-  $('locations').textContent=[...(s.sources||[]).map(x=>tr('参照先　')+x),...(s.models||[]),s.engine||''].filter(Boolean).join('\n');
-  $('resetSource').disabled=!s.sources?.length;
+  $('readyStatus').textContent=ready?(s.device==='gpu'?'NVIDIA GPU':'CPU')+' · '+tr('準備完了'):localMessage(s.message);
+  $('locations').textContent=[...(s.models||[]),s.engine||''].filter(Boolean).join('\n');
   $('recheck').disabled=getting;
   if(review&&(!refresh||$('firstRun').open))showReview(s);
 }
 async function runSetup(action='setup-start',extra={}){
   const seq=++setupSeq;
+  $('readyStatus').textContent=tr('確認中…');
   $('generate').disabled=true;
   try{
     if(getting && action!=='setup-status'){
@@ -526,19 +517,17 @@ async function runSetup(action='setup-start',extra={}){
         await new Promise(r=>setTimeout(r,180));
       }
     }
-    const s=await api(action,{device:$('device').value,...extra});
+    const s=await api(action,{device:currentDevice(),...extra});
     if(seq!==setupSeq)return;
     paintSetup(s);
     if(getting)setTimeout(()=>{if(seq===setupSeq)runSetup('setup-status');},500);
-    if(s.phase==='ready' && s.device!==$('device').value)runSetup();
+    if(s.phase==='ready' && s.device!==currentDevice())runSetup();
   }catch(e){
     if(seq===setupSeq)paintSetup({phase:'failed',message:e.message});
   }
 }
 $('installAction').onclick=()=>review?showReview(review):runSetup(getting?'setup-pause':'setup-start');
-$('useExisting').onclick=$('selectSource').onclick=()=>runSetup('setup-source');
-$('resetSource').onclick=()=>runSetup('setup-clear');
-$('recheck').onclick=()=>runSetup('setup-recheck');
+$('recheck').onclick=()=>{ $('preferences').close();runSetup('setup-recheck'); };
 // Changing language must leave the editor, gallery, setup and consent state intact.
 for(const button of document.querySelectorAll('[data-language]'))button.onclick=async()=>{
   if(!initialized||busy)return;
@@ -569,8 +558,7 @@ async function init(){
   setFormat('webp');
   $('editor').disabled=false;
   cudaAvailable=config.cuda;
-  $('device').querySelector('[value=gpu]').disabled=!cudaAvailable;
-  $('device').value=cudaAvailable && config.mode!=='cpu'?'gpu':'cpu';
+  $('device').textContent=cudaAvailable?'GPU':'CPU';
   setupPortable(config);
   listLoRAs(config.names);
   if(config.names.length){
@@ -584,12 +572,8 @@ async function init(){
   switchLibrary(sample?'samples':'history');
   if(config.draft?.prompt!==undefined)restore(config.draft);
   update();
-  if(config.mode==='cpu')$('device').value='cpu';
-  if(config.mode==='gpu'&&cudaAvailable)$('device').value='gpu';
   initialized=true;
-  if(config.mode==='gpu'&&!cudaAvailable) {
-    paintSetup({phase:'failed',message:tr('GPUを使用できません。CPUを追加するには「再開」を押してください。')});
-  }else runSetup();
+  runSetup();
   startTools();
   const pulse=setInterval(()=>api('ping').catch(()=>clearInterval(pulse)),20000);
   window.addEventListener('pagehide',()=>{

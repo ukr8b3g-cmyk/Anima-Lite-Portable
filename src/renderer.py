@@ -6,7 +6,7 @@ import art_engine as engine
 
 import assets
 PICTURES = Path.home() / 'Pictures' / 'Anima Lite'
-OUTPUT = assets.HOME/'Images' if assets.PORTABLE else PICTURES
+OUTPUT = assets.HOME/'Images'
 SEED, STRENGTH, QUALITY = 4631, 0.6, 70
 FORMATS = {'webp':'WEBP', 'png':'PNG', 'jpg':'JPEG', 'avif':'AVIF'}
 EXAMPLE = ('1woman, solo, adult, short dark hair, amber eyes, blue jacket, cowboy shot, sunflower field, '

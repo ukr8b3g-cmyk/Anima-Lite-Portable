@@ -4,65 +4,48 @@
 
 **An unofficial Windows x64 interface for Anima Turbo.** Generate illustrations on your own PC with an NVIDIA GPU or a CPU. Start with a built-in scene, edit its prompt with English or Japanese tag suggestions, and compare the results without leaving the window.
 
+**v0.3.0 · Portable from the start.** Setup prepares both CPU and NVIDIA GPU engines in the same folder. You no longer need to create a separate offline copy.
+
 **[Download the Windows x64 ZIP](https://github.com/ukr8b3g-cmyk/Anima-Lite-Portable/releases/latest/download/Anima-Lite-Portable-Windows-x64.zip)** · [Release notes and SHA-256](https://github.com/ukr8b3g-cmyk/Anima-Lite-Portable/releases/latest) · [Licenses](THIRD_PARTY_NOTICES.md)
 
 ![English interface with a witch reading a book and a glowing blue butterfly](readme/anima-lite-en.png)
 
-**v0.2.2** · One Windows ZIP covers both CPU and NVIDIA GPU. Python is included. For a PC without internet access, [prepare an offline copy](#can-i-run-it-from-a-usb-drive) with models and engines before you travel.
+The same folder works on your PC or a USB drive. The app detects a compatible NVIDIA GPU at startup and uses the CPU if none is available. The GPU or CPU label at the top shows what the app is using.
 
 ## Your first image
 
-1. Extract the entire release ZIP to a writable folder. Run **Anima Lite Portable.exe**. Microsoft Edge opens the interface. You do not need a separate Python, ComfyUI or Strata Chat installation.
-2. Check the device at the top of the window. To switch between **GPU (CUDA)** and **CPU**, select **Later**, change the device and reopen setup. Review the files found and the remaining download size. If you already have the models or engine, use **Add folder** to point to them. Files with matching checksums can be reused in place.
-3. Read the model and Luc LoRA terms. If you agree, tick the box and select **Start setup**. Missing files download automatically and are checked against SHA-256. Choose **Later** to defer downloading, then **Review terms** to return.
-4. Leave the first prompt as it is and click **Generate**. Click the image to enlarge it. Press Esc or click outside to close. **Open folder** takes you to your saved image.
+1. **Already have a prepared folder?** Copy the whole folder to a writable location and go to step 2. **Starting from the small release ZIP?** On a connected PC, right-click the ZIP and choose **Extract All**. Do not launch from inside the ZIP.
+2. Double-click **`Anima Lite Portable.exe`**. Use the language button at the top to switch between English and Japanese.
+3. If **Set up image generation** appears, check the download size and read the license terms. If you agree, tick the box and choose **Start setup**. The app prepares the models and both engines in this folder. **No download required** means you can continue offline. If the app is already ready, go straight to step 4.
 
-The interface follows your browser language on first use. Switch between **English** and **日本語** in the setup dialog or at the top of the main window. Your choice is remembered.
+![First launch with no matching files, showing the total download and consent checkbox](readme/setup-en.png)
 
-<details>
-<summary>First-run setup and file reuse</summary>
+4. Leave the sample prompt in place and click **Generate** at the bottom left. The generated image replaces the example on the right. CPU generation may take a few minutes.
+5. Click **Open folder** at the top right to find your image. The default is `Images` beside the executable. The button opens the current output folder even after restarting.
 
-![English setup showing files, download size, terms and the setup button](readme/setup-en.png)
+## Take it to another PC
 
-**Settings → Models and engine** lets you add, recheck or forget source folders. Forgetting a folder leaves the files intact. If a transfer stops, choose **Resume**. Once the selected device is ready, you can generate offline.
+1. Click the gear at the top right. Check that **Models and engine** says **Ready**. Click **Open app folder**. The example below uses `U:\Anima Lite Portable`.
+2. Close the app and wait a few seconds. Go up one level in File Explorer and copy the **entire Anima Lite Portable folder** to a USB drive or another PC. The executable needs its neighboring files.
+3. Open the same `Anima Lite Portable.exe` at the destination. The prepared folder works offline without another setup. Close the app before ejecting the drive.
 
-</details>
+![Settings with the app folder button, readiness and image output location](readme/offline-en.png)
 
-## How much space do I need?
+**To keep images with the app**, choose **Local Images folder** under **Image output**, then scroll down and click **Save settings**. Pictures saved to **Pictures on this PC** or another external folder stay there. Changes apply to future images.
 
-Download **one ZIP (66 MB)** and extract it (**96 MB**). The ZIP contains the app, its runtime, the Luc LoRA and tag dictionaries. The app fetches missing models and engines. The three rows below are choices in **Create offline copy** in the same app.
+**Privacy** — The `Data` folder contains settings, history and an Edge profile. Check personal data, added LoRAs and licenses before sharing the folder. Windows and drivers may also keep records on the PC.
 
-| Offline configuration | Extra download from scratch | Folder ready to use |
-| --- | ---: | ---: |
-| CPU + GPU (default) | 2.97 GB | **3.49 GB** |
-| CPU only | 1.96 GB | **2.09 GB** |
-| NVIDIA GPU only | 2.95 GB | **3.43 GB** |
+## Space and system requirements
 
-The two engines share the same three models. **CPU + GPU** adds about 55 MB to the GPU copy and lets you switch to CPU on a PC without CUDA. Allow **6 GB free on the setup PC** and use **an 8 GB USB drive or larger** for updates and images. Sizes are rounded decimal totals for the files. Extra LoRAs, profile, index, temporary files and your images need additional space.
-
-## Can I run it from a USB drive?
-
-Yes. Prepare the drive once while online, or reuse matching local files. Copying the release ZIP alone leaves the models and engines behind.
-
-1. After reviewing and accepting the terms, click the gear at the top right and choose **Create offline copy**. Keep **CPU + GPU** (default) for a single folder with both engines. After launch, use the top-right **Rendering device** menu to choose **CPU** or **GPU (CUDA)**. Select **CPU** or **NVIDIA GPU** during creation if you only need one engine. You can prepare a GPU copy on a CPU-only PC.
-2. Select **Browse** and choose the USB drive or a writable parent folder. For an update, select the existing app folder with the destination app closed.
-3. Leave **Fully portable mode** on to keep your data with the app. **Include extra LoRAs** is on by default. Clear it for a smaller copy. The current settings and prompt are opt-in. History and generated images are excluded from the transfer.
-4. Select **Review** to check the download and free space, then **Create or update**. Wait for verification to finish. To resume an interrupted copy, select the same destination.
-5. Close the app and safely eject the drive. On the other PC, open **Anima Lite Portable → Anima Lite Portable.exe**, review the terms and choose a device included in your copy. Generate a test image before travelling.
-
-![Offline copy dialog with CPU, NVIDIA GPU and CPU + GPU sizes and options](readme/offline-en.png)
-
-**Troubleshooting** — Use **Settings → Check & repair** to verify the models and engines. Restoring missing files may require a connection. Keep the whole folder together, including `runtime`, `models` and `engines`.
-
-**Fully portable mode** is on for new offline copies. The original ZIP uses PC storage by default. Settings, the gallery, tag index and Edge profile use `Data`. Images default to `Images`. Switching mode takes effect on restart and does not migrate older files. With it off, data uses `%LOCALAPPDATA%\AnimaLiteStandalone` and pictures default to the PC. Windows and drivers may still keep system logs or caches.
-
-**Compatibility** — Tested on Windows 11 x64 with Microsoft Edge and .NET Framework 4.x. A clean CPU setup created about 49 MB of Edge profile data and a 36 MB tag index on the test PC. These sizes vary. The Windows ZIP includes Python 3.12.10, Pillow and the required Visual C++ runtime files. You do not need to install Python, PyTorch, ComfyUI or a CUDA toolkit. The GPU option requires a compatible NVIDIA card and driver. For 512 × 512, 4 GiB of free VRAM is a planning estimate. The app does not enforce this threshold. Use CPU if CUDA is unavailable. A managed PC may block USB executables, helper processes, local browser connections or downloads. The CPU option does not bypass those policies. Other operating systems and Windows on ARM have not been tested.
+- The Windows x64 ZIP is about 66 MB, or 96 MB extracted. A fresh setup downloads about 2.97 GB and the prepared folder takes **about 3.49 GB** before images, history and caches. Allow 6 GB of free space for setup. An 8 GB or larger USB drive is recommended.
+- Intended for Windows 11 x64 with Microsoft Edge and .NET Framework 4.x. Python and runtime libraries are included. No separate Python, PyTorch, ComfyUI or CUDA Toolkit installation is required. Restrictions on removable apps, write access or loopback connections may prevent startup.
+- GPU acceleration requires a compatible NVIDIA GPU and driver. About 4 GiB of free VRAM is a guideline for 512 × 512. If GPU memory runs out, reduce the image size or wait for other GPU tasks to finish.
 
 ## Try a scene
 
 Select **Examples** to preview ten scenes. Choose **Use example** to load the scene settings or **Use prompt only** to keep your own settings. Double-click a thumbnail to apply the settings directly. **Undo** restores your input.
 
-![Example picker showing the prompt and settings for Balloons and a Robot](readme/examples-en.png)
+![Example picker showing the prompt and settings for a built-in scene](readme/examples-en.png)
 
 | Magic library | Balloons and a robot | Afternoon at the florist | Snowy mountains |
 | --- | --- | --- | --- |
@@ -74,7 +57,7 @@ Select **Examples** to preview ten scenes. Choose **Use example** to load the sc
 - **LoRA** — Luc starts enabled at **0.6**. Slot 2 starts at **None**. Place compatible `.safetensors` files in `loras`, refresh the list and choose **+ Add LoRA** for a second adapter.
 - **Output** — Defaults are **512 × 512**, **8 steps**, **CFG 1.0** and **WebP quality 70**. JPEG, AVIF and lossless PNG are available. You can disable embedded generation details in Settings before sharing.
 - **Resolution** — Enter width and height in multiples of 16, starting at 16. The presets are shortcuts. You can enter **1024 × 1344** or another size above 1024. Available memory, the engine and the output format determine which sizes work.
-- **VRAM** — v0.2.1 removes the fixed VRAM cap and the GPU utilization check that could block a job. Decoding the final image can require extra memory even after the last step. If allocation fails, reduce the dimensions, free VRAM or use CPU.
+- **VRAM** — v0.2.1 removes the fixed VRAM cap and the GPU utilization check that could block a job. Decoding the final image can require extra memory even after the last step. If allocation fails, reduce the dimensions, or free VRAM.
 - **Repeat runs** — In **Advanced**, enable **Keep the model in GPU memory**. This also works with custom steps and CFG. The default retention time is **60 seconds**. Change it in Settings or turn retention off to free VRAM after generation. Changes to steps, CFG or LoRA can trigger a reload.
 
 On an RTX 5060 Ti, **1024 × 1344** took **26.39 s** on the first run and **9.03 s** on the next with the model still loaded. This was one pair of local PNG renders using the library example, seed 24402, Luc 0.6, 8 steps and CFG 1.0. Both matched the standalone engine output pixel for pixel. Times vary by PC and storage.
@@ -98,7 +81,7 @@ Anima Lite Portable pairs a quantized image model with a small text encoder and 
 | CPU engine | [stable-diffusion.cpp f5917dd](https://github.com/leejet/stable-diffusion.cpp/releases/tag/master-1278-f5917dd) · CPU x64 | 20.7 MB |
 | NVIDIA engine | [Same build, CUDA 12 and runtime](https://github.com/leejet/stable-diffusion.cpp/releases/tag/master-1278-f5917dd) · two archives | 1.009 GB |
 
-**Can I swap models?** This version uses a fixed set of three model files. **Add folder** finds matching copies by file hash. Renaming another checkpoint will not make it compatible. You can change the device, LoRAs and their strengths, prompt, resolution, seed, steps and CFG. The text encoder interprets the prompt locally without a separate chat model.
+**Can I swap models?** This version uses a fixed set of three model files. Renaming another checkpoint will not make it compatible. You can change LoRAs and their strengths, prompt, resolution, seed, steps and CFG. The text encoder interprets the prompt locally without a separate chat model.
 
 ### For larger workflows
 
@@ -114,16 +97,18 @@ The release includes [asugonomi’s v2.0 Lite dictionary](https://civitai.com/mo
 
 | Test environment | First image | Next image with the model retained |
 | --- | ---: | ---: |
-| [RTX 5060 Ti, GPU-only offline copy](readme/magic-library.webp) | 20.00 s | 1.97 s |
+| [RTX 5060 Ti, earlier version](readme/magic-library.webp) | 20.00 s | 1.97 s |
 | [CPU, clean Windows Sandbox with 8 GB RAM and virtual GPU off](readme/magic-library-cpu.webp) | 130.08 s | Not measured |
 
 Select a device name to see its output. One run per timing, excluding setup and downloads. Both v0.2.0 copies ran from local storage with their own models and engines. The Sandbox had networking disabled. CPU and GPU runs used different environments. In an [earlier CPU run](readme/cpu-release.webp) with other checks in progress, the same settings took 186.25 s. The same seed can still produce small visual differences.
 
 **Settings used** — 512 × 512, seed 24402, 8 steps, CFG 1.0, Luc 0.6, slot 2 None, WebP 70. The engine reported 1,182 of 1,184 Luc entries applied.
 
-## Updating
+## Updates and recovery
 
-Launch a newer version from another folder, close the destination copy and select that folder under **Create offline copy**. Files that pass the checks are reused. Images, history and additional engines are retained. Use a fresh destination for a smaller configuration.
+Close the app and merge the new ZIP's app folder into the existing one. Keep `Data`, `Images`, `models` and `engines`. Earlier PC-local settings and images stay in place. Setup can copy matching files from `%LOCALAPPDATA%\AnimaLiteStandalone`.
+
+If setup stops, check network access, free space and write permissions, then click **Resume**. To verify files, open the gear → **Models and engine → Check again**. Connect to the internet if a missing file cannot be found locally.
 
 ## License and attribution
 
@@ -139,65 +124,48 @@ Built on NVIDIA Cosmos
 
 **Anima Lite Portable は、Windowsで Anima Turbo を使うための非公式UIです。** NVIDIAのGPUでもCPUでも、このPCでイラストを生成できます。作例を選び、日本語でタグを探してプロンプトを書き換え、結果を見比べられます。
 
+**v0.3.0 は最初からポータブルです。** 初回の準備でCPU・GPUの両方が揃います。「オフライン版を作成」という手順はなくなりました。
+
 **[Windows x64 版 ZIP をダウンロード](https://github.com/ukr8b3g-cmyk/Anima-Lite-Portable/releases/latest/download/Anima-Lite-Portable-Windows-x64.zip)** ・ [リリースとSHA-256](https://github.com/ukr8b3g-cmyk/Anima-Lite-Portable/releases/latest) ・ [利用条件とクレジット](THIRD_PARTY_NOTICES.md)
 
 ![日本語のメイン画面。魔法の図書館で本を読む魔法使いと青い蝶](readme/anima-lite.png)
 
-**v0.2.2**　CPUとNVIDIA GPUで共通のZIPを1つ配布しています。Pythonも同梱しています。ネットのないPCで使う場合は、事前に[オフライン版を作成](#usbメモリで別のpcへ持ち運ぶ)してモデルとエンジンも持ち運べます。
+このPCだけでも、USBメモリに入れても使えます。対応するNVIDIA GPUがあればGPU、なければCPUで起動します。右上の「GPU」「CPU」は現在の動作表示です。
 
 ### 最初の1枚を作る
 
-1. ダウンロードしたZIPをすべて書き込み可能な場所へ展開し、**Anima Lite Portable.exe** を開きます。操作画面はMicrosoft Edgeで開きます。PythonやComfyUI、Strata Chatの別途インストールは不要です。
-2. 画面上部で使用するデバイスを確認します。GPUとCPUを切り替える場合は、いったん「あとで」を押してデバイスを変更し、準備画面を開き直します。モデルやエンジンが手元にある場合は、**「参照先を追加」** でフォルダーを指定します。内容が一致したファイルはそのまま使えます。
-3. ファイルの一覧と取得容量を確認します。モデルとLuc LoRAの利用条件に同意する場合はチェックを入れ、**「準備を開始」** を押します。不足分だけを自動でダウンロードし、SHA-256で照合します。「あとで」を選んだ場合は「利用条件を確認」から戻れます。
-4. 最初はプロンプトを変えずに **「画像を生成」** を押してみてください。生成画像をクリックすると拡大し、画像の外側をクリックするかEscキーを押すと閉じます。「保存先を開く」で画像ファイルを確認できます。
+1. **準備済みのフォルダーを受け取った場合**は、書き込みできる場所にフォルダーごとコピーして、手順2へ。**小さな配布ZIPから始める場合**は、ネットにつながるPCでZIPを右クリックして「すべて展開」を選びます。ZIPの中から直接起動しないでください。
+2. フォルダー内の **`Anima Lite Portable.exe`** をダブルクリックします。右上で表示を日本語・英語に変更できます。
+3. 初回に「画像生成の準備」が出たら、追加取得の容量と利用条件を確認します。同意する場合はチェックを入れ、**「準備を開始」** を押します。必要なモデルと両方のエンジンがこのフォルダーに揃います。「追加ダウンロードなし」と出れば、オフラインで進められます。すでに準備完了なら手順4へ。
 
-初回はブラウザーの言語に合わせて表示します。初回の準備画面またはメイン画面上部の「English」「日本語」で切り替えられます。選んだ言語は次回も引き継ぎます。
+![初回の確認画面。必要なファイルがない場合の追加取得量と同意欄](readme/setup.png)
 
-<details>
-<summary>初回の準備画面と既存ファイルの使い方</summary>
+4. 最初は作例のまま左下の **「画像を生成」** を押します。右側が「作例」から生成結果に変わります。CPUでは数分かかる場合があります。
+5. **右上の「保存先を開く」** を押すと画像が見つかります。初期保存先は本体と同じ場所の `Images` です。再起動後もこのボタンで現在の保存先を開けます。
 
-![モデルとエンジンをすべて検出したときの準備画面](readme/setup.png)
+### 別のPCに持っていく
 
-歯車の「設定」→「モデルとエンジン」から参照先の追加、再確認、登録解除ができます。参照先を外しても元ファイルは残ります。ダウンロードが中断したら「再開」を押してください。準備したデバイスではオフラインでも生成できます。
+1. 右上の歯車を押し、「モデルとエンジン」が **準備完了** になっていることを確認します。**「本体フォルダーを開く」** を押します。下の画面では `U:\Anima Lite Portable` が本体の場所です。
+2. アプリを閉じて数秒待ち、エクスプローラーで1つ上の階層に戻ります。**Anima Lite Portable フォルダー全体**をUSBメモリや別のPCへコピーします。実行ファイルだけでは動きません。
+3. 移動先で同じ `Anima Lite Portable.exe` を開きます。準備済みならネット接続も再設定も不要です。USBメモリを取り外す前にアプリを閉じてください。
 
-</details>
+![歯車の設定画面。本体と画像の場所をそれぞれ確認できます](readme/offline.png)
 
-### ダウンロードと展開後の容量
+**画像も持ち歩くには**　設定の「画像の保存」で「本体内の Images」を選び、下までスクロールして「設定を保存」を押します。「このPCのピクチャ」や別の場所を指定した画像は、フォルダーをコピーしても移りません。保存先の変更は次の画像から適用されます。
 
-ダウンロードする **ZIPは1つ（66 MB）** です。展開後は **96 MB** で、アプリ本体、実行環境、Luc LoRA、タグ辞書が入っています。モデルとエンジンは別途自動取得します。下の3種類は、同じアプリの「オフライン版を作成」で選べる構成です。
+**プライバシー**　設定・履歴・Edgeのプロファイルは `Data` に入ります。ほかの人に渡す前に画像、入力履歴、追加したLoRAや利用条件を確認してください。Windowsやドライバーの記録がPCに残る場合もあります。
 
-| 持ち運ぶ構成 | 新規に取得するデータ | 完成したフォルダー |
-| --- | ---: | ---: |
-| CPU＋GPU（初期値） | 2.97 GB | **3.49 GB** |
-| CPUのみ | 1.96 GB | **2.09 GB** |
-| NVIDIA GPUのみ | 2.95 GB | **3.43 GB** |
+### 容量と動作条件
 
-モデル3点は共通なので、GPU版に約55 MB追加するとCPUでも使えます。移動先のGPUが分からないときは **CPU＋GPU** がおすすめです。準備するPCには **6 GB以上の空き** を確保し、USBメモリは更新や画像保存の余裕を見て **8 GB以上** をおすすめします。容量は十進表記の概算です。追加LoRA、プロファイル、辞書の索引、一時ファイル、生成画像の分は別に必要です。
-
-### USBメモリで別のPCへ持ち運ぶ
-
-ZIPだけではモデルとエンジンが不足します。ネットに接続できるPCで次の手順を済ませてください。手元に同じファイルがある場合は再利用できます。
-
-1. 利用条件を確認して同意したら、右上の歯車から **「オフライン版を作成」** を開きます。標準の **「CPU + GPU」** なら、USBに作るフォルダーは1つです。起動後、右上の「描画デバイス」で **CPU** と **GPU（CUDA）** を切り替えられます。片方だけでよければ、作成時に「CPU」か「NVIDIA GPU」を選べます。作成元にGPUがなくてもGPU版を準備できます。
-2. **「参照」** でUSBメモリか書き込み可能な親フォルダーを選びます。更新時は、移動先のアプリを閉じて既存のアプリフォルダーを選びます。
-3. 設定や履歴も持ち運ぶなら **「完全ポータブルモード」** をオンのままにします。「追加したLoRAも含める」は初期値オンです。生成設定とプロンプトはチェックを入れた場合だけ引き継ぎます。作成元の履歴・生成画像はコピーしません。
-4. **「内容を確認」** で追加ダウンロード量と必要な空きを確認し、**「作成開始」** を押します。検証が終わり「完了」と出るまで待ってください。中断したら同じ作成先で再開できます。
-5. アプリを閉じてUSBメモリを安全に取り外します。移動先では **Anima Lite Portable** フォルダーの **Anima Lite Portable.exe** を開き、利用条件を確認します。用意したデバイスを選び、持ち出す前に1枚生成しておくと安心です。
-
-![オフライン版の作成画面。3構成の容量、作成先、引き継ぐ項目を確認できます](readme/offline.png)
-
-**ファイルが足りないとき**　「設定 → 環境チェック・修復」でモデルとエンジンを点検できます。取得が必要な場合はネットにつないでください。移動するときは `runtime`、`models`、`engines` を含むフォルダーごと持ち運びます。
-
-**完全ポータブルモード** はオフライン版作成時に標準でオンです。配布ZIPを展開した直後はPC側に保存します。完全ポータブルモードでは設定・履歴・タグ索引・Edgeのプロファイルは本体横の `Data`、生成画像の初期保存先は `Images` です。設定でPCのピクチャも選べます。モード変更は次回起動時に反映し、以前のファイルは移しません。オフの場合はPCの `%LOCALAPPDATA%\AnimaLiteStandalone` を使用します。Windowsやドライバーの記録やキャッシュはPC側にも残る場合があります。
-
-**動作条件**　Windows 11 x64、Microsoft Edge、.NET Framework 4.x のある環境で確認しています。クリーン環境のCPU試験では、PC側のEdgeデータは約49 MB、タグ索引は約36 MBでした。使用状況により変わります。Windows版ZIPにはPython 3.12.10、Pillow、必要なVisual C++ランタイムが入っています。Python、PyTorch、ComfyUI、CUDA Toolkitの別途インストールは不要です。GPU用には対応するNVIDIA製GPUとドライバーが必要です。512 × 512なら空きVRAMは4 GiBが目安です。これを下回っても生成を開始できます。CUDAが使えない場合はCPUを選んでください。USBからの実行、補助プログラム、PC内のブラウザー接続、ダウンロードが制限されている環境では、CPUを選んでも使えないことがあります。Windows on ARMと他のOSは未検証です。
+- Windows x64用のZIPは約66 MB、展開直後は約96 MBです。すべて初めて取得する場合の通信量は約2.97 GB、準備後のフォルダーは **約3.49 GB** です。画像・履歴・キャッシュは別です。作業用に空き6 GB以上、USBメモリは8 GB以上が目安です。
+- Windows 11 x64、Microsoft Edge、.NET Framework 4.x を想定しています。Pythonと必要なランタイムは同梱しています。Python、PyTorch、ComfyUI、CUDA Toolkitの追加インストールは不要です。書き込みやUSBからの実行、ローカル接続が制限されたPCでは起動できない場合があります。
+- GPUを使うには対応するNVIDIA製GPUとドライバーが必要です。512 × 512なら空きVRAM約4 GiBが目安です。生成中にVRAM不足になった場合は解像度を下げるか、ほかのGPU処理が終わってから再試行してください。
 
 ### 作例から試す
 
 「作例」を押して10枚の一覧を開きます。1枚選んで「この作例を使う」か「プロンプトだけ使う」を押します。サムネイルをダブルクリックすると設定を反映します。「元に戻す」で直前の入力に戻せます。
 
-![作例の一覧。「風船とロボット」のプロンプトと設定を選んだ画面](readme/examples.png)
+![作例の一覧。プロンプトと設定を選べる画面](readme/examples.png)
 
 | 魔法の図書館 | 風船とロボット | 花屋の午後 | 雪山のふたり |
 | --- | --- | --- | --- |
@@ -209,7 +177,7 @@ ZIPだけではモデルとエンジンが不足します。ネットに接続�
 - **LoRA**　1本目は同梱のLucがオンで強度 **0.6**、2本目は **None** です。対応する `.safetensors` を `loras` に入れ、一覧を更新します。2本目を使うときは「＋ LoRAを追加」を押します。
 - **画像形式**　初期値は **512 × 512、8ステップ、CFG 1.0、WebP品質70** です。JPEG、AVIF、可逆圧縮のPNGも選べます。共有用の画像に生成情報を埋め込みたくない場合は、生成前に設定でオフにしてください。
 - **解像度**　幅と高さには16以上の16の倍数を入力します。プリセットにない **1024 × 1344** など、片辺が1024を超えるサイズも指定できます。実際に生成・保存できるサイズは空きメモリ、エンジン、保存形式によって変わります。
-- **VRAM**　v0.2.1で固定のVRAM上限と、GPU使用率で生成を止める判定を撤廃しました。最終ステップの後に画像を復元する際もメモリを使います。メモリを確保できない場合は、解像度を下げるか、VRAMを空けるか、CPUを選んでください。
+- **VRAM**　v0.2.1で固定のVRAM上限と、GPU使用率で生成を止める判定を撤廃しました。最終ステップの後に画像を復元する際もメモリを使います。メモリを確保できない場合は、解像度を下げるか、VRAMを空けてください。
 - **連続生成**　「詳細設定」の「生成後もGPUモデルを保持」は、ステップ数やCFGを自分で指定した場合も使えます。保持時間の初期値は **60秒** で、設定から変更できます。すぐにVRAMを解放したい場合は保持をオフにします。ステップ数、CFG、LoRAを切り替えると、再読み込みが発生することがあります。
 
 RTX 5060 Tiで **1024 × 1344** を生成したところ、**初回26.39秒、モデル保持中の2枚目は9.03秒** でした。図書館の作例を使い、シード24402、Luc 0.6、8ステップ、CFG 1.0、PNGで各1回測定しました。2枚ともエンジン単体の出力と画素が一致しました。所要時間はPCや保存先によって変わります。
@@ -233,7 +201,7 @@ Anima Lite Portable は画像モデルとテキストエンコーダーを量子
 | CPU用エンジン | [stable-diffusion.cpp f5917dd](https://github.com/leejet/stable-diffusion.cpp/releases/tag/master-1278-f5917dd) ・ CPU x64 | 20.7 MB |
 | NVIDIA GPU用エンジン | [同じビルドのCUDA 12版とランタイム](https://github.com/leejet/stable-diffusion.cpp/releases/tag/master-1278-f5917dd) ・ 2ファイルの合計 | 1.009 GB |
 
-**モデルは変更できますか？** この版ではモデル3点を固定しています。「参照先を追加」は同じファイルを見つけて再利用する機能です。別のモデルを同じ名前に変えてもハッシュが一致しないため使えません。変更できるのはCPU／GPU、LoRAと強度、プロンプト、解像度、シード、ステップ、CFGなどです。TEはプロンプトの処理に使うため、会話用LLMを別に起動する必要はありません。
+**モデルは変更できますか？** この版ではモデル3点を固定しています。別のモデルを同じ名前に変えてもハッシュが一致しないため使えません。変更できるのはLoRAと強度、プロンプト、解像度、シード、ステップ、CFGなどです。TEはプロンプトの処理に使うため、会話用LLMを別に起動する必要はありません。
 
 #### モデルやVAEを選んで本格的に制作するには
 
@@ -249,16 +217,18 @@ Anima Lite Portable は画像モデルとテキストエンコーダーを量子
 
 | 測定環境 | 最初の1枚 | モデル保持中の次の1枚 |
 | --- | ---: | ---: |
-| [RTX 5060 Ti・GPU専用オフライン版](readme/magic-library.webp) | 20.00秒 | 1.97秒 |
+| [RTX 5060 Ti・旧版での測定](readme/magic-library.webp) | 20.00秒 | 1.97秒 |
 | [CPU・Windows Sandbox、メモリ8 GB、仮想GPU無効](readme/magic-library-cpu.webp) | 130.08秒 | 未測定 |
 
 環境名をクリックすると実際の出力を開けます。初回セットアップとダウンロードを除き、各欄1回ずつの実測です。いずれもv0.2.0のオフライン版をローカルディスクに置き、同じフォルダー内のモデルとエンジンを使いました。Sandboxはネット接続も無効です。CPUとGPUでは実行環境が異なります。[ほかの検査を並行していた以前のCPU試験](readme/cpu-release.webp) では同じ設定で186.25秒でした。シードを揃えても細部が変わることがあります。
 
 **測定条件**　512 × 512、シード24402、8ステップ、CFG 1.0、Luc 0.6、2本目なし、WebP品質70。エンジンの記録ではLucの1,184項目中1,182項目が適用されました。
 
-### 更新方法
+### 更新と再開
 
-更新元を別の場所で起動し、移動先のアプリを閉じて「オフライン版を作成」から既存フォルダーを選びます。内容が一致するファイルは再利用します。既存画像・履歴や別構成のエンジンは削除しません。容量を小さくする場合は新しい作成先を選びます。
+アプリを閉じて、新しいZIPの中の同名フォルダーを既存のフォルダーに重ねて展開します。既存の `Data`、`Images`、`models`、`engines` は消さずに残します。以前のPC側の設定や画像は自動移動しません。旧版の `%LOCALAPPDATA%\AnimaLiteStandalone` に一致するモデルなどがあれば、準備時にコピーして再利用します。
+
+途中で止まったら、接続・空き容量・書き込み権限を確認して「再開」を押します。ファイルの確認は歯車 →「モデルとエンジン」→「再確認」からできます。足りないファイルがあり、手元にも見つからない場合はネット接続が必要です。
 
 ### ライセンスとクレジット
 

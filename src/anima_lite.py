@@ -22,7 +22,6 @@ import webbrowser
 from PIL import Image
 from job_control import Cancelled
 import assets
-import portable
 import art_engine as engine
 import renderer as preview
 import lite_store
@@ -124,11 +123,7 @@ class AnimaLite(ThreadingHTTPServer):
         self.prefix = '/' + secrets.token_urlsafe(24) + '/'
         self.files = {}
         self.job = None
-        self.export=portable.Export()
         self.cuda = assets.has_cuda()
-        self.mode=assets.PACKAGE.get('mode','')
-        if self.mode in ('gpu','cpu') and all((assets.HOME/'engines'/assets.VERSION/k/'sd-cli.exe').is_file() for k in ('gpu','cpu')):
-            self.mode='both'
         self.lock = threading.Lock()
         self.last = time.monotonic()
         self.closing = False
@@ -141,13 +136,12 @@ class AnimaLite(ThreadingHTTPServer):
         self.prefs=dict(dictionaries=lite_tags.DEFAULT.copy(),suggest=True,rows=6,autoFormat=False,
                         folder='',daily=False,embed=True,remember=True,idle=60)
         self.prefs.update(self.state.get('prefs',{}))
-        if assets.PORTABLE:
-            location=self.prefs['folder']
-            if location=='@pictures':self.prefs['folder']=str(preview.PICTURES)
-            elif location.startswith('@/'):
-                rel=Path(location[2:])
-                self.prefs['folder']=str(assets.HOME/rel) if not rel.anchor and '..' not in rel.parts else ''
-            elif location and not Path(location).is_dir():self.prefs['folder']=''
+        location=self.prefs['folder']
+        if location=='@pictures':self.prefs['folder']=str(preview.PICTURES)
+        elif location.startswith('@/'):
+            rel=Path(location[2:])
+            self.prefs['folder']=str(assets.HOME/rel) if not rel.anchor and '..' not in rel.parts else ''
+        elif location and not Path(location).is_dir():self.prefs['folder']=''
         self.tags=lite_tags.Dictionary(ROOT / 'tags',DATA/'tags')
         self.tags.recent=self.state.get('recent',{})
 
@@ -176,7 +170,7 @@ class AnimaLite(ThreadingHTTPServer):
             elif raw.get('resetFolder') is True:p['folder']=''
             elif raw.get('folder') and raw['folder']==getattr(self,'picked',None):p['folder']=self.picked
             stored=p.copy()
-            if assets.PORTABLE and p['folder']:
+            if p['folder']:
                 path=Path(p['folder'])
                 if path==preview.PICTURES:stored['folder']='@pictures'
                 elif path.is_relative_to(assets.HOME):stored['folder']='@/'+path.relative_to(assets.HOME).as_posix()
@@ -310,7 +304,7 @@ class AnimaLite(ThreadingHTTPServer):
         control=Job(count,params,idle,folder)
         embed=self.prefs['embed']
         with self.lock:
-            if self.export.running():raise ValueError('処理中です。')
+            if assets.setup.running():raise ValueError('処理中です。')
             if self.job:raise ValueError('画像を生成中です。完了後にもう一度お試しください。')
             self.job=control
         result={'items':control.completed}
@@ -347,54 +341,24 @@ class AnimaLite(ThreadingHTTPServer):
             self.closing = False
         if action == 'init':
             return dict(samples=self.samples(),history=self.history(),names=engine.lora_list()['names'],
-                        cuda=self.cuda,portable=assets.PORTABLE,mode=self.mode,pictures=str(preview.PICTURES),
+                        cuda=self.cuda,home=str(assets.HOME),pictures=str(preview.PICTURES),
                         model=engine.MODEL,example=preview.EXAMPLE,seed=preview.SEED,
                         avif=preview.has_avif(), prefs=self.prefs,defaultFolder=str(preview.OUTPUT),
                         favorites=self.state.get('favorites',{}),draft=self.state.get('draft',assets.PACKAGE.get('draft',{})) if self.prefs['remember'] else {})
-        if action=='portable-info':return portable.system_info()
-        if action=='portable-pick':
-            folder=assets.choose_folder(Path.home(), self.prefs.get('language'))
-            return self.export.pick(folder)
-        if action=='portable-status':return self.export.status()
-        if action=='portable-stop':
-            self.export.cancel.set()
-            return self.export.status()
-        if action in ('portable-scan','portable-start','portable-storage'):
-            with self.lock:
-                if self.job or assets.setup.running() or self.export.running():
-                    raise ValueError('処理中です。')
-                if action=='portable-storage':
-                    return portable.set_storage(raw.get('portable'))
-                if action=='portable-start':
-                    if self.export.repair:engine.release()
-                    return self.export.begin(raw.get('approved'))
-                opts=dict(mode=raw.get('mode'),portable=raw.get('portable') is True,extra=raw.get('extra') is True)
-                if isinstance(raw.get('draft'),dict):
-                    draft=raw['draft']
-                    settings(draft)
-                    opts['draft']={k:draft[k] for k in ('prompt','width','height','steps','cfg','strength','strength2',
-                        'seed','format','quality','random','lora','lora2','hold','count') if k in draft}
-                return self.export.start(opts,raw.get('repair') is True)
+        if action=='open-home':
+            os.startfile(assets.HOME)
+            return {}
         if action=='setup-status':return assets.setup.status()
         if action=='setup-pause':
             assets.setup.cancel.set()
             return assets.setup.status()
-        if action in ('setup-start','setup-source','setup-clear','setup-recheck','setup-accept'):
-            device=raw.get('device')
-            if device not in ('gpu','cpu') or device=='gpu' and not self.cuda:
-                raise ValueError('この環境ではCPUを選んでください。')
-            if action=='setup-source':
-                folder=assets.choose_folder(Path.home(), self.prefs.get('language'))
-                if not folder:return assets.setup.status()
+        if action in ('setup-start','setup-recheck','setup-accept'):
+            device='gpu' if self.cuda else 'cpu'
             with self.lock:
-                if self.export.running():raise ValueError('処理中です。')
                 if self.job:
                     raise ValueError('画像の生成中です。')
                 if action=='setup-accept':
                     return assets.setup.confirm(device,raw.get('revision'),raw.get('consent'))
-                if action in ('setup-source','setup-clear'):
-                    engine.release()
-                    assets.setup.edit_roots(folder if action=='setup-source' else '')
                 if action=='setup-recheck':
                     engine.release()
                 return assets.setup.start(device,force=action=='setup-recheck')
@@ -446,6 +410,7 @@ class AnimaLite(ThreadingHTTPServer):
             os.startfile(self.folder)
             return {}
         if action == 'generate':
+            raw=dict(raw,device='gpu' if self.cuda else 'cpu')
             return self.batch(raw) if 'count' in raw else self.render(raw)
         if action == 'stop':
             with self.lock:
@@ -468,8 +433,7 @@ class AnimaLite(ThreadingHTTPServer):
                         break
         finally:
             assets.setup.cancel.set()
-            self.export.cancel.set()
-            if self.export.thread:self.export.thread.join()
+            if assets.setup.thread:assets.setup.thread.join()
             with self.lock:
                 job = self.job
                 if job:
@@ -544,7 +508,7 @@ class Handler(BaseHTTPRequestHandler):
         except Cancelled:
             result = {'cancelled':True}
         except preview.GPUUnavailable as exc:
-            result = {'error':str(exc),'canUseCpu':True}
+            result = {'error':str(exc)}
         except ValueError as exc:
             result = {'error':str(exc)}
         except (OSError,subprocess.SubprocessError,sqlite3.Error,OverflowError) as exc:

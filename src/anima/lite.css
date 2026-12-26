@@ -13,6 +13,7 @@
 #installLabel{overflow-wrap:anywhere;flex:1}
 #installBar{width:100%;accent-color:var(--accent);height:5px;display:block;margin:5px 0}
 #installBytes,#readyStatus{color:var(--accent);font-size:12px}
+#preferences .useHint{font-size:13px;line-height:1.65;color:var(--ink);overflow-wrap:anywhere}
 #setupInfo summary{cursor:pointer;font-weight:600}
 #setupInfo small{display:block;line-height:1.65;margin:8px 0}
 #locations{font-size:11px;line-height:1.55;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;max-height:140px;overflow:auto;margin:8px 0}
@@ -58,10 +59,10 @@ html:lang(en) .value input{min-width:0}
 @media(max-width:975px){.top .model{display:none}}
 @media(max-width:660px){.independent{display:none}.top{gap:6px}.topTools{gap:6px}.topTools .outlined{width:35px;padding:0}.topTools .outlined span{display:none}}
 @media(max-width:450px){.top h1 img{display:none}.topTools .langButton{font-size:12px;padding:4px}.topTools{gap:3px}.top h1{font-size:16px;letter-spacing:-.5px}.top{padding-inline:9px}}
-@media(max-width:365px){.top h1{font-size:14px!important}.top .device select{width:82px;padding:0 15px 0 4px;font-size:10px}.topTools .outlined{width:29px}.topTools .icon{width:26px}.topTools .langButton{font-size:11px}}
+@media(max-width:365px){.top h1{font-size:14px!important}.topTools .outlined{width:29px}.topTools .icon{width:26px}.topTools .langButton{font-size:11px}}
 .device,.selectbox{position:relative}
 .device{height:36px;background:#22232d;border:1px solid var(--border);border-radius:9px}
-.device select{padding:0 30px 0 34px;height:100%;font-size:13px;font-weight:550}
+
 .device i,.selectbox i{position:absolute;right:9px;color:var(--muted)}
 .device i:first-child{left:10px;right:auto;color:var(--accent)}
 .device i svg,.selectbox i svg{width:16px;height:16px}
@@ -138,7 +139,7 @@ details[open] summary i:last-child{transform:rotate(180deg)}
 .outputRow .scale{margin:0;min-width:0;flex:1;gap:11px}
 .outputRow .scale label{white-space:nowrap}
 .outputRow input[type=number]{width:52px;flex:none;height:34px}
-.status:has(#status:empty):has(#undo[hidden]):has(#useCpu[hidden]){display:none}
+.status:has(#status:empty):has(#undo[hidden]){display:none}
 .status{font-size:12.5px;color:var(--muted);min-height:22px;gap:5px;margin-bottom:9px}
 #status{overflow-wrap:anywhere}
 #status[data-error=true]{color:#ffaeab}
@@ -263,7 +264,7 @@ kbd{font:600 11px "Segoe UI",sans-serif;background:#50358d1f;color:#463568;borde
 @media(max-width:510px){
  :root{--pad:13px;--bar:56px}
  h1{font-size:18px;gap:6px}h1 img{width:28px;height:28px}
- .top{gap:5px}.device select{font-size:12px;padding:0 20px 0 7px}.device i:first-child{display:none}
+ .top{gap:5px}.device i:first-child{display:none}
  .device i{right:4px}.outlined{width:35px;padding:0}.outlined span{display:none}
  .seedRow{gap:7px}.check{font-size:12px}.sizes{gap:3px}
  .presets{gap:4px}.presets button{gap:4px}
@@ -373,26 +374,17 @@ dialog.popup .primary:hover{color:#171423;background:var(--focus)}
 @media(max-width:360px){
  .top h1{font-size:16px;gap:6px}
  .top h1 img{width:24px;height:24px}
- .device select{font-size:11px;padding-right:17px}
+
 }
 
 /* Portable setup and example picker */
 .portableName{color:var(--accent);margin-left:-5px}
 @media(max-width:1060px){.top .model{display:none}}
 @media(max-width:500px){.portableName{display:none}}
-.travelBtns{flex-wrap:wrap;justify-content:space-between}
-#newPortable{color:var(--focus)}
-#offlineBox{width:min(528px,95vw)}
-#offlineBox .modeRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.modeRow label{display:grid;justify-items:center;align-content:center;border:1px solid var(--border);border-radius:10px;gap:5px;padding:10px 3px;cursor:pointer;font-size:13px;text-align:center}
-.modeRow label:has(:checked){border-color:var(--accent);background:var(--accent-bg);color:var(--focus)}
-.modeRow input{margin:0}
-#packOptions{display:grid;gap:12px}
-#targetPath{flex:1;overflow-wrap:anywhere;font-size:13px}
-#packFile,#packDetail,#hardware{overflow-wrap:anywhere;white-space:pre-line;font-size:13px;line-height:1.75}
-#hardware{margin-top:12px;color:var(--muted)}
-#packLabel{color:var(--focus)}
-#packBar{width:100%;accent-color:var(--accent)}
+#preferences .folderPath{color:var(--muted);font-size:13px;overflow-wrap:anywhere;user-select:text}
+#preferences #destination{min-width:0;flex:1;white-space:normal;direction:ltr}
+.device{padding:0 12px 0 34px;font-size:13px;font-weight:600}
+@media(max-width:745px){.top .device{padding:0 7px}.top .device i{display:none}}
 #sampleBox{width:min(705px,94vw)}
 #sampleGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:16px 0}
 #sampleGrid button{aspect-ratio:1;width:100%;min-width:0;padding:3px;border:2px solid transparent;border-radius:12px;overflow:hidden}
@@ -402,8 +394,8 @@ dialog.popup .primary:hover{color:#171423;background:var(--focus)}
 #sampleView small{display:block;margin:5px 0}
 #sampleView img{border-radius:10px;width:100%}
 #sampleView p{font-size:13px;line-height:1.6;max-height:150px;overflow:auto;overflow-wrap:anywhere;color:var(--muted)}
-#packOptions[hidden],#offlineBox [hidden],#pictureTargets[hidden]{display:none}
-@media(max-width:500px){#sampleView{grid-template-columns:1fr}#samplePreview{max-width:60%;margin:auto}#sampleGrid{gap:2px}#sampleGrid button{padding:1px}#offlineBox .modeRow{gap:4px}#offlineBox{padding:14px}.modeRow label{font-size:12px}}
+
+@media(max-width:500px){#sampleView{grid-template-columns:1fr}#samplePreview{max-width:60%;margin:auto}#sampleGrid{gap:2px}#sampleGrid button{padding:1px}}
 
 dialog.popup section{grid-template-columns:minmax(0,1fr)}
 dialog.popup .row{min-width:0}
@@ -411,18 +403,13 @@ dialog.popup .row{min-width:0}
  #preferences .row{flex-wrap:wrap}
  #preferences .row:has(#destination){flex-wrap:nowrap}
  #preferences .row .tools{margin-left:0}
- #preferences .check,#offlineBox .check{white-space:normal;line-height:1.6}
- #offlineBox .modeRow b{overflow-wrap:anywhere}
+ #preferences .check{white-space:normal;line-height:1.6}
+
 }
 
-#packOptions{grid-template-columns:minmax(0,1fr)}
-#offlineBox .check{white-space:normal;min-width:0;overflow-wrap:anywhere}
-#offlineBox .check input{flex-shrink:0}
-#offlineBox h2{white-space:normal;line-height:1.4}
-#offlineBox .row:first-child button{flex-shrink:0}
 #sampleView>div{min-width:0}
 
 dialog.popup .outlined{width:auto;padding:6px 11px;min-height:35px;height:auto;white-space:normal}
 dialog.popup .outlined span{display:inline}
 dialog.popup .row button{flex-shrink:0}
-@media(max-width:520px){#pictureTargets button,.travelBtns button{max-width:100%}}
+@media(max-width:520px){#pictureTargets button{max-width:100%}}

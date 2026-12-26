@@ -18,16 +18,19 @@ import zipfile
 HOME = Path(__file__).resolve().parent.parent
 LOCAL = Path(os.environ.get('LOCALAPPDATA', Path.home()/'AppData/Local'))
 MARKER = HOME/'portable.json'
-PACKAGE = json.loads(MARKER.read_text('utf8')) if MARKER.is_file() else {}
-PORTABLE = PACKAGE.get('portable') is True
-DATA = HOME/'Data' if PORTABLE else LOCAL/'AnimaLiteStandalone'
-if PORTABLE:
-    try:
-        DATA.mkdir(parents=True,exist_ok=True)
-        (DATA/'temp').mkdir(exist_ok=True)
-    except OSError as exc:
-        raise OSError('Portable mode requires write access to Data. Data フォルダーに書き込める場所で起動してください。') from exc
-    tempfile.tempdir=str(DATA/'temp')
+# Older USB copies may have an initial prompt. Ignore their device/storage flags.
+try:
+    PACKAGE = json.loads(MARKER.read_text('utf8')) if MARKER.is_file() else {}
+    if not isinstance(PACKAGE,dict) or not isinstance(PACKAGE.get('draft'),dict):
+        PACKAGE = {}
+except (ValueError,OSError):
+    PACKAGE = {}
+DATA = HOME/'Data'
+try:
+    (DATA/'temp').mkdir(parents=True,exist_ok=True)
+except OSError as exc:
+    raise OSError('Extract to a writable folder. 書き込める場所に展開してください。') from exc
+tempfile.tempdir=str(DATA/'temp')
 MANIFEST = json.loads(Path(__file__).with_name('components.json').read_text('utf8'))
 BLOCK = 1024 * 1024
 VERSION = 'f5917dd'
@@ -49,7 +52,7 @@ def child_env(gpu):
         env.update(CUDA_MODULE_LOADING='LAZY', CUDA_CACHE_MAXSIZE='1073741824')
         # Retain compiled kernels across sd-server restarts even when the
         # Windows driver cache is unavailable. Never override a user's path.
-        if PORTABLE or not env.get('CUDA_CACHE_PATH'):
+        if not env.get('CUDA_CACHE_PATH'):
             cache = DATA/'cuda-cache'
             try:
                 cache.mkdir(parents=True, exist_ok=True)
@@ -74,8 +77,12 @@ def has_cuda():
     try:
         p = subprocess.run(['nvidia-smi.exe','--query-gpu=driver_version','--format=csv,noheader'],
                            timeout=4, capture_output=True, check=True, creationflags=subprocess.CREATE_NO_WINDOW)
-        return int(p.stdout.split(b'.',1)[0]) >= 527
-    except (OSError, ValueError, subprocess.SubprocessError):
+        if int(p.stdout.split(b'.',1)[0]) < 527:return False
+        import ctypes
+        cuda=ctypes.WinDLL('nvcuda.dll',winmode=0x800)
+        count=ctypes.c_int()
+        return cuda.cuInit(0)==0 and cuda.cuDeviceGetCount(ctypes.byref(count))==0 and count.value>0
+    except (AttributeError, OSError, ValueError, subprocess.SubprocessError):
         return False
 
 
@@ -83,7 +90,7 @@ def source_roots():
     """Only explicit folders and known installation layouts. Never scan a disk."""
     strata = LOCAL/'StrataChatRemote'
     yield HOME
-    if PORTABLE:return
+    yield LOCAL/'AnimaLiteStandalone'
     yield strata
     try:
         stored = json.loads((strata/'components.json').read_text('utf8')).get('folder')
@@ -306,30 +313,7 @@ class Setup:
         self.active={}
         self.checks={}
         self.state=dict(phase='idle',message='',device='',total=0,done=0)
-        self.file=data/'sources.json'
         self.acceptance=data/'accepted-terms.txt'
-        self.sources=[]
-        if self.file.exists():
-            try:
-                value=json.loads(self.file.read_text('utf8'))
-                if isinstance(value,list):
-                    self.sources=[Path(s) for s in value if isinstance(s,str) and Path(s).is_absolute()]
-            except (OSError,ValueError):
-                pass
-
-    def edit_roots(self,folder):
-        with self.lock:
-            if self.running():
-                raise ValueError('準備を中断してから変更してください。')
-            self.data.mkdir(parents=True,exist_ok=True)
-            roots=[] if not folder else list(dict.fromkeys([Path(folder),*self.sources]))
-            temp=self.file.with_suffix('.tmp')
-            temp.write_text(json.dumps(list(map(str,roots))),encoding='utf8')
-            os.replace(temp,self.file)
-            self.sources=roots
-            self.active.clear()
-            self.checks.clear()
-            self.state.update(phase='idle',message='参照先を変更しました。')
 
     def running(self):
         return self.thread is not None and self.thread.is_alive()
@@ -340,7 +324,7 @@ class Setup:
 
     def status(self):
         with self.lock:
-            return {**self.state,'sources':list(map(str,self.sources))}
+            return self.state.copy()
 
     def check(self):
         if self.cancel.is_set():
@@ -364,6 +348,7 @@ class Setup:
                     or device!=self.state['device'] or self.state.get('revision')!=revision
                     or revision!=terms_version()):
                 raise ValueError('最新の利用条件と準備内容を再確認してください。')
+            self.data.mkdir(parents=True,exist_ok=True)
             with tempfile.TemporaryDirectory(dir=self.data) as tmp:
                 flag=Path(tmp)/'accepted'
                 flag.write_text(revision,'ascii')
@@ -378,11 +363,11 @@ class Setup:
                 return self.status()
             if not force and self.valid(device) and self.state['device']==device and self.state['phase']=='ready':
                 return self.status()
-            self.active.pop(device,None)
-            self.checks.pop(device,None)
+            self.active.clear()
+            self.checks.clear()
             self.cancel.clear()
             self.state=dict(phase='checking',message='既存ファイルを確認中',device=device,done=0,total=0)
-            self.thread=threading.Thread(target=self._run,args=(device,),daemon=True)
+            self.thread=threading.Thread(target=self._run,args=(device,),daemon=False)
             self.thread.start()
             return self.status()
 
@@ -398,74 +383,31 @@ class Setup:
         except Exception as exc:
             self.update(phase='failed',message='準備中にエラーが発生しました（'+type(exc).__name__+'）。')
 
-    def prepare(self, device):
-        roots=list(dict.fromkeys([*([HOME] if PACKAGE else []), *self.sources, self.data, *(source_roots() if self.roots is None else self.roots)]))
-        self.data.mkdir(parents=True,exist_ok=True)
-        models=[]
-        needed=[]
-        for row in MANIFEST['models']:
-            self.update(message='モデルを確認中　'+row['file'])
-            match=next((p for root in roots for p in model_options(root,row) if verified(p,row,self.check)),None)
-            if not match:
-                match=self.data/'models'/row['file']
-                needed.append((row,match))
-            models.append(match)
-        self.update(message='エンジンを確認中')
-        engine=next((p for root in roots for p in engine_options(root,device) if engine_ok(p,device,self.check)),None)
-        packs=MANIFEST[device] if not engine else []
-        cache=self.data/'downloads'
-        for row in packs:
-            if not verified(cache/row['file'],row,self.check):
-                needed.append((row,cache/row['file']))
-        total=sum(row['size'] for row,_ in needed)
-        extracted=sum(x['size'] for x in MANIFEST['engines'][device].values()) if packs else 0
-        resume=sum(min(row['size'],p.with_suffix(p.suffix+'.part').stat().st_size)
-                   for row,p in needed if p.with_suffix(p.suffix+'.part').is_file())
+    def prepare(self,device):
+        import portable
+        job=portable.Installation(self)
+        job.plan()
         revision=terms_version()
         if not self.accepted(revision):
             self.check()
             self.update(phase='review',message='初回の準備と利用条件',device=device,
-                        revision=revision,total=total,done=resume,engineReused=bool(engine),
-                        available=[not any(row['file']==m['file'] for row,_ in needed)
-                                   for m in MANIFEST['models']],cached=not engine and not any(
-                                     row in packs for row,_ in needed))
+                        revision=revision,total=job.state['download'],done=0,
+                        engineReused=not job.packs,cached=bool(job.packs) and not any(
+                            p.suffix=='.zip' for _,p in job.downloads),
+                        available=[not any(m['file']==r['file'] for r,_ in job.downloads)
+                                   for m in MANIFEST['models']])
             return
-        if (total or extracted) and shutil.disk_usage(self.data).free<total+extracted-resume+64*BLOCK:
-            raise ValueError('空き容量が不足しています。約%.1f GBの空きを確保してください。'%((total+extracted-resume+64*BLOCK)/1e9))
-        done=0
-        for row,p in needed:
-            self.update(phase='download',message='取得中　'+row['file'],total=total,done=done)
-            fetch(row,p,self.check,lambda n:self.update(done=done+n))
-            done+=row['size']
-        if packs:
-            self.update(phase='install',message='エンジンを展開・検証中')
-            folder=self.data/'engines'/VERSION
-            folder.mkdir(parents=True,exist_ok=True)
-            with tempfile.TemporaryDirectory(dir=folder,prefix='.staging-') as tmp:
-                stage=Path(tmp)/device
-                stage.mkdir()
-                for row in packs:
-                    extract(cache/row['file'],stage,MANIFEST['engines'][device],self.check)
-                if not engine_ok(stage,device,self.check):
-                    raise ValueError('エンジンの検証に失敗しました。')
-                self.check()
-                engine=folder/device
-                if engine.exists():
-                    if engine.is_symlink() or engine.is_junction():
-                        raise ValueError('専用のエンジンフォルダーを確認してください。')
-                    # Preserve any user files in a damaged installation.
-                    engine.rename(folder/(device+'.old-'+str(time.time_ns())))
-                stage.rename(engine)
-            for row in packs:
-                (cache/row['file']).unlink(missing_ok=True)
+        if job.changed:job.execute()
         self.check()
-        checks={p:fingerprint(p) for p in [*models,*(engine/f for f in binaries(device))]}
+        models=[HOME/'models'/r['file'] for r in MANIFEST['models']]
+        engines=HOME/'engines'/VERSION
+        checks={HOME/rel:fingerprint(HOME/rel) for rel in job.rows}
         with self.lock:
-            self.active[device]=(engine/'sd-cli.exe',*models)
-            self.checks[device]=checks
-            self.update(phase='ready',message='準備完了',done=total,total=total,
-                        models=[str(p) for p in models],engine=str(engine),
-                        reused=3-sum(1 for _,p in needed if p in models),engineReused=not bool(packs))
+            for kind in ('cpu','gpu'):
+                self.active[kind]=(engines/kind/'sd-cli.exe',*models)
+                self.checks[kind]=checks
+            self.update(phase='ready',message='準備完了',done=0,total=0,
+                        models=list(map(str,models)),engine=str(engines))
 
 
 setup=Setup(DATA)

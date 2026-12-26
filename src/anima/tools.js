@@ -65,7 +65,6 @@ $('settings').onclick=()=>{
   for(const k of flags)$(k).checked=prefs[k];
   for(const k in dictLabels)$('dict-'+k).checked=prefs.dictionaries[k];
   $('idle').value=prefs.idle;$('rows').value=prefs.rows;showFolder(prefs.folder);
-  $('storage').checked=storageOn;
   openPanel($('preferences'));
 };
 $('pick').onclick=async()=>{
@@ -83,9 +82,7 @@ $('savePrefs').onclick=async()=>{
   for(const k in dictLabels)data.dictionaries[k]=$('dict-'+k).checked;
   const old=prefs;
   try{
-    if(portableConfig.portable&&folderChoice===portableConfig.pictures)data.pictures=true;
-    const change=storageOn!==$('storage').checked;
-    if(change)storageOn=(await api('portable-storage',{portable:$('storage').checked})).portable;
+    if(folderChoice===portableConfig.pictures)data.pictures=true;
     prefs=await api('preferences',data);
     if(old.idle!==prefs.idle){
       $('hold').checked=!!prefs.idle;
@@ -95,7 +92,7 @@ $('savePrefs').onclick=async()=>{
       library.history=await api('history');current.history=0;
       switchLibrary(group);
     }
-    $('preferences').close();startTools();update();saveDraft();notify(change?tr('保存先の切り替えは次回起動時に反映されます。'):tr('設定を保存しました。'));
+    $('preferences').close();startTools();update();saveDraft();notify(tr('設定を保存しました。'));
   }catch(e){warn($('preferences'),e);}
 };
 function button(label,action){
@@ -217,4 +214,3 @@ $('sideBySide').onclick=()=>compareMode(false);
 $('splitView').onclick=()=>compareMode(true);
 $('reveal').oninput=()=>{$('pair').style.setProperty('--split',$('reveal').value+'%');};
 $('comparison').onclose=()=>{$('pairStrip').replaceChildren();$('leftPic').removeAttribute('src');$('rightPic').removeAttribute('src');};
-

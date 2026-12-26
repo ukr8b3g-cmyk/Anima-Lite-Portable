@@ -8,7 +8,8 @@ using System.Runtime.InteropServices;
 
 [assembly: AssemblyTitle("Anima Lite Portable")]
 [assembly: AssemblyProduct("Anima Lite Portable")]
-[assembly: AssemblyVersion("0.2.2.0")]
+[assembly: AssemblyVersion("0.3.0.0")]
+[assembly: AssemblyInformationalVersion("0.3.0")]
 internal static class Launcher
 {
     [DllImport("user32.dll")]

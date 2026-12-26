@@ -90,11 +90,11 @@ for item in all_samples:
 manifest=json.loads((folder/'app/components.json').read_text('utf8'))
 output=dict(files=len(entries),installed_bytes=uncompressed,zip_bytes=archive.stat().st_size,
             sha256=digest(archive),readme_images=len(list((folder/'readme').iterdir())),samples=len(all_samples))
-for kind in ('cpu','gpu'):
-    rows=manifest['models']+manifest[kind]
-    assert all(row['url'].startswith('https://') and re.fullmatch('[a-f0-9]{64}',row['sha']) for row in rows)
-    output[kind+'_download']=sum(row['size'] for row in rows)
-    output[kind+'_installed']=uncompressed+sum(row['size'] for row in manifest['models'])+sum(x['size'] for x in manifest['engines'][kind].values())
+downloads=manifest['models']+manifest['cpu']+manifest['gpu']
+assert all(row['url'].startswith('https://') and re.fullmatch('[a-f0-9]{64}',row['sha']) for row in downloads)
+output['download']=sum(row['size'] for row in downloads)
+output['prepared']=uncompressed+sum(row['size'] for row in manifest['models'])+sum(
+    row['size'] for kind in ('cpu','gpu') for row in manifest['engines'][kind].values())
 print(json.dumps(output,indent=2))
 (root/'checks').mkdir(exist_ok=True)
 (root/'checks/package.json').write_text(json.dumps(output,indent=2),encoding='utf8')

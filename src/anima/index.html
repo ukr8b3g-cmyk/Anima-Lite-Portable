@@ -18,9 +18,7 @@
   <span class="model"><i data-icon="cube"></i><span id="model"></span></span>
   <div class="topTools">
     <button id="language" type="button" class="langButton" data-language>English</button>
-    <label class="device" title="このPCで描画するデバイス">
-      <i data-icon="chip"></i><select id="device" aria-label="描画デバイス"><option value="gpu">GPU（CUDA）</option><option value="cpu">CPU</option></select><i data-icon="down"></i>
-    </label>
+    <span class="device" title="描画デバイスは自動で選ばれます"><i data-icon="chip"></i><span id="device"></span></span>
     <button id="output" class="outlined" title="画像の保存先を開く" aria-label="保存先を開く"><i data-icon="folder"></i><span>保存先を開く</span></button>
     <button id="settings" class="icon" title="タグ補完・保存先・動作設定" aria-label="設定"><i data-icon="gear"></i></button>
   </div>
@@ -116,7 +114,7 @@
     <div id="install" hidden>
       <div class="row"><span id="installLabel" role="status">モデルを確認中</span><button type="button" class="subtle" id="installAction">中断</button></div>
       <progress id="installBar" aria-label="取得の進み具合"></progress>
-      <div class="row"><small id="installBytes"></small><button type="button" id="useExisting" class="subtle">手元のファイルを使う</button></div>
+      <div class="row"><small id="installBytes"></small></div>
     </div>
     <div class="outputRow">
       <label class="selectbox"><select id="format" aria-label="保存形式" title="生成した画像を保存する形式">
@@ -128,7 +126,7 @@
         <input type="number" min="1" max="100" step="1" id="quality" value="70" aria-label="品質の数値" required>
       </div>
     </div>
-    <div class="row status"><span id="status" role="status"></span><button type="button" id="undo" hidden>元に戻す</button><button type="button" id="useCpu" hidden>CPUに切り替え</button></div>
+    <div class="row status"><span id="status" role="status"></span><button type="button" id="undo" hidden>元に戻す</button></div>
     <div class="drawRow">
       <label class="selectbox" title="1枚ずつ生成し、シードを1ずつ進めます。"><select id="batch" aria-label="生成枚数">
         <option value="1">1枚</option><option value="2">2枚</option><option value="4">4枚</option><option value="8">8枚</option>
@@ -170,44 +168,18 @@
 <div id="suggestions" role="listbox" aria-label="タグ候補" hidden></div>
 <dialog class="popup" id="firstRun" aria-labelledby="setupTitle">
   <div class="row"><h2 id="setupTitle"><i data-icon="cube"></i>画像生成の準備</h2><button id="setupLanguage" type="button" class="langButton" data-language>English</button><button type="button" data-close class="icon" aria-label="あとで確認"><i data-icon="close"></i></button></div>
-  <p class="reviewLead">このPCで画像を生成します。手元にある対応ファイルはそのまま使えます。</p>
+  <p class="reviewLead">モデルとCPU・GPU用エンジンをこのフォルダーに揃えます。準備後はフォルダーごとコピーして、ネットなしで使えます。</p>
   <div class="assetList">
     <div><span>Anima Turbo v1.2b · Q4_K_M</span><b id="have0"></b></div>
     <div><span>Qwen3 0.6B · Q2_K</span><b id="have1"></b></div>
     <div><span>TAEHV · 軽量デコーダー</span><b id="have2"></b></div>
     <div><span id="reviewEngine"></span><b id="haveEngine"></b></div>
   </div>
-  <div class="row reviewSize"><strong id="neededSize" role="status"></strong><button id="reviewSource" class="subtle" type="button">参照先を追加</button></div>
+  <div class="row reviewSize"><strong id="neededSize" role="status"></strong></div>
   <p class="termsNote">Anima と同梱の Luc LoRA は原則として非商用の利用に限られます。生成した画像は第三者の権利などを守って商用利用できます。</p>
   <div class="licenseLinks"><a href="license/anima" target="_blank" rel="noopener">Anima の利用条件</a><a href="license/cosmos" target="_blank" rel="noopener">NVIDIA Cosmos</a><a href="license/notice" target="_blank" rel="noopener">その他のライセンス</a></div>
   <label class="check agreement"><input id="acceptTerms" type="checkbox">モデルと同梱LoRAの利用条件を確認し、同意します</label>
   <div class="buttons"><button type="button" data-close>あとで</button><button type="button" class="primary" disabled id="prepareNow">準備を開始</button></div>
-</dialog>
-<dialog id="offlineBox" class="popup" aria-labelledby="offlineTitle">
-  <div class="row"><h2 id="offlineTitle"></h2><button type="button" class="icon" data-close aria-label="閉じる"><i data-icon="close"></i></button></div>
-  <div id="hardware" hidden></div>
-  <section id="offlineChoices">
-    <div class="modeRow">
-      <label><input name="pack" type="radio" value="both" checked><b>CPU + GPU</b><small>3.49 GB</small></label>
-      <label><input name="pack" type="radio" value="cpu"><b>CPU</b><small>2.09 GB</small></label>
-      <label><input name="pack" type="radio" value="gpu"><b>NVIDIA GPU</b><small>3.43 GB</small></label>
-    </div>
-    <small id="modeHint" aria-live="polite"></small>
-    <div id="packOptions">
-      <div class="row"><output id="targetPath">作成先を選択</output><button class="outlined" id="chooseTarget"><i data-icon="folder"></i>参照</button></div>
-      <label class="check"><input type="checkbox" id="keepPortable" checked>完全ポータブルモード</label>
-      <small>設定・履歴・タグ索引・生成画像を移動先のフォルダーに保存します。</small>
-      <label class="check"><input type="checkbox" id="includeExtra" checked>追加したLoRAも含める</label>
-      <label class="check"><input type="checkbox" id="includeDraft">現在の生成設定とプロンプトを引き継ぐ</label>
-      <small>履歴と生成画像はコピーしません。既存のデータは残ります。</small>
-    </div>
-  </section>
-  <section id="packProgress" hidden>
-    <strong id="packLabel" role="status"></strong>
-    <progress id="packBar" max="1"></progress>
-    <div id="packDetail"></div><small id="packFile"></small>
-  </section>
-  <div class="buttons"><button id="changePack" hidden>条件を変更</button><button id="packAction" class="primary">内容を確認</button></div>
 </dialog>
 <dialog id="sampleBox" class="popup" aria-labelledby="sampleTitle">
   <div class="row"><h2 id="sampleTitle">作例を選ぶ</h2><button class="icon" data-close aria-label="閉じる"><i data-icon="close"></i></button></div>
@@ -218,17 +190,25 @@
 <dialog class="popup" id="preferences" aria-labelledby="settingsTitle">
   <div class="row"><h2 id="settingsTitle"><i data-icon="gear"></i>設定</h2><button class="icon" data-close aria-label="閉じる"><i data-icon="close"></i></button></div>
   <section>
+    <div class="row"><h3>アプリの場所</h3><button class="outlined" id="openHome"><i data-icon="folder"></i>本体フォルダーを開く</button></div>
+    <output class="folderPath" id="homePath"></output>
+    <p class="useHint">準備完了後はアプリを閉じて、このフォルダーを丸ごとコピーします。移動先でも Anima Lite Portable.exe を開くだけです。対応するNVIDIA GPUがなければ自動でCPUを使います。</p>
+    <small>設定・履歴は Data、画像は初期設定で Images に保存されます。フォルダーを渡すときは個人データにご注意ください。</small>
     <details id="setupInfo"><summary>モデルとエンジン　<span id="readyStatus"></span></summary>
-      <small>選んだフォルダー内で一致したファイルをそのまま利用します。足りない分は自動取得します。</small>
       <div id="locations"></div>
       <div class="licenseLinks"><a href="license/anima" target="_blank" rel="noopener">Anima の利用条件</a><a href="license/cosmos" target="_blank" rel="noopener">NVIDIA Cosmos</a><a href="license/notice" target="_blank" rel="noopener">ライセンス一覧</a></div>
-      <div class="row"><button id="selectSource" class="outlined">参照先を追加</button><button id="resetSource" class="subtle">参照先をリセット</button><button id="recheck" class="subtle">再確認</button></div>
+      <button id="recheck" class="subtle">再確認</button>
     </details>
   </section>
   <section>
-    <div class="row travelBtns"><button class="outlined" id="newPortable"><i data-icon="folder"></i>オフライン版を作成</button><button id="doctor" class="subtle">環境チェック・修復</button></div>
-    <label class="check"><input id="storage" role="switch" type="checkbox">完全ポータブルモード</label>
-    <small id="storageNote">再起動後に切り替わります。既存の設定や画像は移動しません。</small>
+    <h3>画像の保存</h3>
+    <div class="row"><output class="folderPath" id="destination"></output><button id="pick" class="outlined">変更</button><button id="resetFolder" class="icon" title="保存先を初期値に戻す" aria-label="保存先を初期値に戻す"><i data-icon="reset"></i></button></div>
+    <div class="row" id="pictureTargets" hidden><button type="button" id="useUSB" class="outlined">本体内の Images</button><button type="button" id="usePC" class="outlined">このPCのピクチャ</button></div>
+    <div class="checkGrid">
+      <label class="check"><input id="daily" type="checkbox">日付別フォルダー</label>
+      <label class="check"><input id="embed" type="checkbox">生成情報を埋め込む</label>
+    </div>
+    <small>埋め込みをオンにすると、画像を渡した相手もプロンプトやLoRA名を読めます。</small>
   </section>
   <section>
     <div class="row"><h3>タグ補完</h3><label class="check"><input id="suggest" type="checkbox" role="switch">入力中に表示</label></div>
@@ -243,16 +223,6 @@
     </div>
     <small id="dictState"></small>
     <small>標準は Lite 版です。アーティスト専用・キャラクター展開の追加辞書は任意です。<a href="license/notice" target="_blank" rel="noopener">追加方法</a></small>
-  </section>
-  <section>
-    <h3>画像の保存</h3>
-    <div class="row"><output id="destination"></output><button id="pick" class="outlined">変更</button><button id="resetFolder" class="icon" title="保存先を初期値に戻す" aria-label="保存先を初期値に戻す"><i data-icon="reset"></i></button></div>
-    <div class="row" id="pictureTargets" hidden><button type="button" id="useUSB" class="outlined">USB内の Images</button><button type="button" id="usePC" class="outlined">このPCのピクチャ</button></div>
-    <div class="checkGrid">
-      <label class="check"><input id="daily" type="checkbox">日付別フォルダー</label>
-      <label class="check"><input id="embed" type="checkbox">生成情報を埋め込む</label>
-    </div>
-    <small>埋め込みをオンにすると、画像を渡した相手もプロンプトやLoRA名を読めます。</small>
   </section>
   <section>
     <h3>動作</h3>
