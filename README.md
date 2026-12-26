@@ -8,7 +8,7 @@
 
 ![English interface with a witch reading a book and a glowing blue butterfly](readme/anima-lite-en.png)
 
-**v0.2.1** · The ZIP includes Python for CPU and GPU. For a PC without internet access, [prepare an offline copy](#can-i-run-it-from-a-usb-drive) with models and engines before you travel.
+**v0.2.2** · One Windows ZIP covers both CPU and NVIDIA GPU. Python is included. For a PC without internet access, [prepare an offline copy](#can-i-run-it-from-a-usb-drive) with models and engines before you travel.
 
 ## Your first image
 
@@ -30,13 +30,13 @@ The interface follows your browser language on first use. Switch between **Engli
 
 ## How much space do I need?
 
-Download **one ZIP (66 MB)** and extract it (**96 MB**). The ZIP contains the app, its runtime, the Luc LoRA and tag dictionaries. Choose the engines when preparing an offline copy.
+Download **one ZIP (66 MB)** and extract it (**96 MB**). The ZIP contains the app, its runtime, the Luc LoRA and tag dictionaries. The app fetches missing models and engines. The three rows below are choices in **Create offline copy** in the same app.
 
-| Destination PC | Extra download from scratch | Folder ready to use |
+| Offline configuration | Extra download from scratch | Folder ready to use |
 | --- | ---: | ---: |
+| CPU + GPU (default) | 2.97 GB | **3.49 GB** |
 | CPU only | 1.96 GB | **2.09 GB** |
 | NVIDIA GPU only | 2.95 GB | **3.43 GB** |
-| CPU + GPU (default) | 2.97 GB | **3.49 GB** |
 
 The two engines share the same three models. **CPU + GPU** adds about 55 MB to the GPU copy and lets you switch to CPU on a PC without CUDA. Allow **6 GB free on the setup PC** and use **an 8 GB USB drive or larger** for updates and images. Sizes are rounded decimal totals for the files. Extra LoRAs, profile, index, temporary files and your images need additional space.
 
@@ -44,7 +44,7 @@ The two engines share the same three models. **CPU + GPU** adds about 55 MB to t
 
 Yes. Prepare the drive once while online, or reuse matching local files. Copying the release ZIP alone leaves the models and engines behind.
 
-1. After reviewing and accepting the terms, click the gear at the top right and choose **Create offline copy**. Select **CPU**, **NVIDIA GPU** or **CPU + GPU**. You can prepare a GPU copy on a CPU-only PC.
+1. After reviewing and accepting the terms, click the gear at the top right and choose **Create offline copy**. Keep **CPU + GPU** (default) for a single folder with both engines. After launch, use the top-right **Rendering device** menu to choose **CPU** or **GPU (CUDA)**. Select **CPU** or **NVIDIA GPU** during creation if you only need one engine. You can prepare a GPU copy on a CPU-only PC.
 2. Select **Browse** and choose the USB drive or a writable parent folder. For an update, select the existing app folder with the destination app closed.
 3. Leave **Fully portable mode** on to keep your data with the app. **Include extra LoRAs** is on by default. Clear it for a smaller copy. The current settings and prompt are opt-in. History and generated images are excluded from the transfer.
 4. Select **Review** to check the download and free space, then **Create or update**. Wait for verification to finish. To resume an interrupted copy, select the same destination.
@@ -143,7 +143,7 @@ Built on NVIDIA Cosmos
 
 ![日本語のメイン画面。魔法の図書館で本を読む魔法使いと青い蝶](readme/anima-lite.png)
 
-**v0.2.1**　CPU・GPUともにPythonを同梱しています。ネットのないPCで使う場合は、事前に[オフライン版を作成](#usbメモリで別のpcへ持ち運ぶ)してモデルとエンジンも持ち運べます。
+**v0.2.2**　CPUとNVIDIA GPUで共通のZIPを1つ配布しています。Pythonも同梱しています。ネットのないPCで使う場合は、事前に[オフライン版を作成](#usbメモリで別のpcへ持ち運ぶ)してモデルとエンジンも持ち運べます。
 
 ### 最初の1枚を作る
 
@@ -165,13 +165,13 @@ Built on NVIDIA Cosmos
 
 ### ダウンロードと展開後の容量
 
-ダウンロードする **ZIPは1つ（66 MB）** です。展開後は **96 MB** で、アプリ本体、実行環境、Luc LoRA、タグ辞書が入っています。オフライン版を作るときに必要なエンジンを選べます。
+ダウンロードする **ZIPは1つ（66 MB）** です。展開後は **96 MB** で、アプリ本体、実行環境、Luc LoRA、タグ辞書が入っています。モデルとエンジンは別途自動取得します。下の3種類は、同じアプリの「オフライン版を作成」で選べる構成です。
 
 | 持ち運ぶ構成 | 新規に取得するデータ | 完成したフォルダー |
 | --- | ---: | ---: |
+| CPU＋GPU（初期値） | 2.97 GB | **3.49 GB** |
 | CPUのみ | 1.96 GB | **2.09 GB** |
 | NVIDIA GPUのみ | 2.95 GB | **3.43 GB** |
-| CPU＋GPU（初期値） | 2.97 GB | **3.49 GB** |
 
 モデル3点は共通なので、GPU版に約55 MB追加するとCPUでも使えます。移動先のGPUが分からないときは **CPU＋GPU** がおすすめです。準備するPCには **6 GB以上の空き** を確保し、USBメモリは更新や画像保存の余裕を見て **8 GB以上** をおすすめします。容量は十進表記の概算です。追加LoRA、プロファイル、辞書の索引、一時ファイル、生成画像の分は別に必要です。
 
@@ -179,7 +179,7 @@ Built on NVIDIA Cosmos
 
 ZIPだけではモデルとエンジンが不足します。ネットに接続できるPCで次の手順を済ませてください。手元に同じファイルがある場合は再利用できます。
 
-1. 利用条件を確認して同意したら、右上の歯車から **「オフライン版を作成」** を開きます。「CPU」「NVIDIA GPU」「CPU + GPU」から選びます。作成元にGPUがなくてもGPU版を準備できます。
+1. 利用条件を確認して同意したら、右上の歯車から **「オフライン版を作成」** を開きます。標準の **「CPU + GPU」** なら、USBに作るフォルダーは1つです。起動後、右上の「描画デバイス」で **CPU** と **GPU（CUDA）** を切り替えられます。片方だけでよければ、作成時に「CPU」か「NVIDIA GPU」を選べます。作成元にGPUがなくてもGPU版を準備できます。
 2. **「参照」** でUSBメモリか書き込み可能な親フォルダーを選びます。更新時は、移動先のアプリを閉じて既存のアプリフォルダーを選びます。
 3. 設定や履歴も持ち運ぶなら **「完全ポータブルモード」** をオンのままにします。「追加したLoRAも含める」は初期値オンです。生成設定とプロンプトはチェックを入れた場合だけ引き継ぎます。作成元の履歴・生成画像はコピーしません。
 4. **「内容を確認」** で追加ダウンロード量と必要な空きを確認し、**「作成開始」** を押します。検証が終わり「完了」と出るまで待ってください。中断したら同じ作成先で再開できます。

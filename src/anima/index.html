@@ -188,11 +188,11 @@
   <div id="hardware" hidden></div>
   <section id="offlineChoices">
     <div class="modeRow">
+      <label><input name="pack" type="radio" value="both" checked><b>CPU + GPU</b><small>3.49 GB</small></label>
       <label><input name="pack" type="radio" value="cpu"><b>CPU</b><small>2.09 GB</small></label>
       <label><input name="pack" type="radio" value="gpu"><b>NVIDIA GPU</b><small>3.43 GB</small></label>
-      <label><input name="pack" type="radio" value="both" checked><b>CPU + GPU</b><small>3.49 GB</small></label>
     </div>
-    <small id="modeHint"></small>
+    <small id="modeHint" aria-live="polite"></small>
     <div id="packOptions">
       <div class="row"><output id="targetPath">作成先を選択</output><button class="outlined" id="chooseTarget"><i data-icon="folder"></i>参照</button></div>
       <label class="check"><input type="checkbox" id="keepPortable" checked>完全ポータブルモード</label>

@@ -48,7 +48,7 @@ const phaseNames={scan:'ファイルを確認中',review:'作成内容の確認'
 const readable=n=>n>=1e9?(n/1e9).toFixed(2)+' GB':n?Math.ceil(n/1e6)+' MB':'0 MB';
 const hint=()=>{
   $('modeHint').textContent=repairing?tr('このアプリ内のモデルとエンジンを検査します。'):
-    tr({cpu:'GPUなしで使用できます。',gpu:'移動先でNVIDIAの対応ドライバーが必要です。',both:'おすすめ。移動先のPCに合わせて切り替えられます。'}[pickMode()]);
+    tr({cpu:'CPU用のエンジンだけを入れます。GPUがないPCでも使えます。',gpu:'GPU用のエンジンだけを入れます。対応するNVIDIA GPUとドライバーが必要です。',both:'標準構成です。1つのフォルダーに両方を入れ、起動後に右上でCPUとGPUを切り替えられます。'}[pickMode()]);
 };
 modes.forEach(el=>el.onchange=hint);
 function resetPack(){
@@ -77,6 +77,7 @@ function display(s){
   let lines=[];
   if(review||done){
     lines=[s.folder,tr('構成の容量')+'  '+readable(s.size),tr('変更ファイル')+'  '+s.changed+' / '+s.count+'  ·  '+readable(s.total)];
+    if(!repairing)lines.splice(1,0,tr('選択した構成')+'  '+modes.find(x=>x.checked).parentElement.querySelector('b').textContent);
     if(review)lines.push(tr('追加ダウンロード')+'  '+readable(s.download),tr('必要な空き')+'  '+readable(s.required)+'   /   '+tr('空き容量')+'  '+readable(s.free));
     if(!repairing&&s.existing)lines.push(tr('既存の版を更新します。ほかのエンジンや画像は残ります。'));
     if(review&&!valid)lines.push(tr('保存先の空き容量が不足しています。'));
